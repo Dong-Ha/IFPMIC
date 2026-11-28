@@ -8,27 +8,23 @@
 
 각 그림은 라벨과 설명을 함께 제공한다. 이전·다음 버튼과 방향키로 동작 단계를 오갈 수 있고, 필요한 장에서는 조건을 바꾸며 파형이나 전력 경로의 변화를 볼 수 있다. 본문만 차례로 읽어도 전체 동작을 따라갈 수 있도록 기본 상태에 설명을 표시한다.
 
-## Charger 장의 구성
+## 핵심 IP 네 장의 구성
 
-| 읽는 순서 | 설명과 시각자료 |
-|---|---|
-| 입력전압과 배터리 단자전압 | 충전 IC 입력 핀과 기준점 사이의 전압, 배터리 양 단자 사이의 전압을 같은 그림의 서로 다른 위치에 표시한다. |
-| 입력전류와 충전전류 | 케이블에서 충전 회로로 들어오는 전류와 배터리로 들어가는 전류를 표시하고 시스템 부하로 이어지는 가지를 함께 보여 준다. |
-| 공급 능력·상한·목표·현재값 | 어댑터의 공급 가능 전류는 어댑터 옆에, 입력전류 상한은 IC 입력 쪽에, 충전전류 목표와 실제값은 배터리 경로에 표시한다. |
-| 충전전압 | 충전기가 유지하려는 목표 전압과 현재 배터리 단자전압을 같은 전압 그래프에 표시한다. |
-| 정전류(CC)와 정전압(CV) | 같은 시간축에 전압·전류 곡선을 배치한다. 충전전류를 일정하게 조절하는 구간에서 목표 전압을 유지하며 전류가 줄어드는 구간으로 이어지는 과정을 설명한다. |
-| 전력 분배 | 입력 전력에 한계가 있을 때 시스템 소비 전력이 늘면 배터리 충전에 쓸 수 있는 전력이 줄어드는 과정을 경로 그림으로 보여 준다. |
+공통 입문 다음에는 Charger, FG, MUIC, PDIC 순으로 읽는다. 각 장은 해당 IP의 역할을 한 문장으로 소개한 뒤 기초 용어와 핀의 위치, 내부 동작, 상태 변화를 설명한다.
 
-## IP별 개념과 동작
+| 핵심 IP와 역할 | 기초 용어와 위치 | 동작을 설명하는 순서 | 장의 중심 그림 |
+|---|---|---|---|
+| **Charger · 배터리 충전 제어** | IC 입력 핀에서 본 입력전압과 입력전류, 배터리 단자전압과 배터리로 흐르는 충전전류 | 어댑터의 공급 능력 → 입력전류 상한 → 충전전류·충전전압 목표 → 정전류(CC)에서 정전압(CV)으로 이행. 시스템 소비 전력이 충전에 미치는 영향도 설명한다. | 입력·시스템·배터리 경로에 측정점을 표시하고 시간축에 배터리 전압과 전류를 나란히 그린다. |
+| **FG (Fuel Gauge) · 배터리 잔량 추정** | 배터리 단자전압(V), 센스 저항 양단의 전압차, 충·방전 전류(A), 전하량(Ah), 잔량 비율(SOC, %) | 센스 저항으로 전류 측정 → 시간에 따른 전하량 변화 누적 → 잔여 용량과 완충 용량의 관계 → SOC 보고. 전압·온도·노화가 추정에 쓰이는 방식은 칩별로 설명한다. | 센스 저항의 위치와 전류 부호를 표시하고, 같은 시간축에 전류와 누적 전하량을 겹치지 않게 배치한다. |
+| **MUIC (Micro USB Interface IC) · 연결 종류 감지와 신호 경로 선택** | Micro-USB의 전원선(VBUS), 데이터선(D+/D−), 액세서리 식별용 ID 핀, 내부 신호 스위치 | 연결 감지 → ID 핀의 전기적 특성 또는 BC1.2의 D+/D− 검출 결과로 종류 판정 → 해당 신호 경로 선택 → 분리 시 상태 해제. 감지 방식과 경로는 대상 칩 기준으로 표시한다. | 커넥터에서 감지 회로로 들어가는 선과 스위치를 거쳐 USB·UART 등으로 이어지는 선을 한 그림에 놓는다. |
+| **PDIC (USB Power Delivery IC) · Type-C 연결 감지와 전력 협상** | 연결 방향을 감지하는 CC1·CC2, 전력을 공급하는 Source와 받는 Sink, 전력선 VBUS, 전력 계약 | Type-C 연결·방향 확인 → Source가 공급 조건 제시 → Sink가 조건 요청 → 수락 → 전원 준비 완료. 협상 결과가 Charger의 입력 조건으로 이어지는 지점을 설명한다. | CC 선의 메시지 타임라인과 VBUS 전압 파형을 나란히 배치해 요청·수락·전압 전환·준비 완료의 관계를 보여 준다. |
 
-| 블록 | 기초 개념과 동작을 설명하는 순서 |
+## 네 장 이후에 추가할 주제
+
+| 후속 주제 | 기초 개념과 동작을 설명하는 순서 |
 |---|---|
 | Power Path | 전원과 부하 → 시스템 전원(SYS) → 경로 스위치. 케이블 연결 상태에 따라 어느 경로로 시스템에 전력이 공급되는지 표시한다. |
 | OTG | 전력을 공급하는 쪽과 받는 쪽 → 부스트 회로 → USB 전원선(VBUS). 배터리에서 외부 기기로 이어지는 전력 방향을 보여 준다. |
-| Fuel Gauge | 전류와 시간 → 누적 전하량(Ah) → 완충 용량 → 충전 상태(SOC). 전류 그래프의 면적과 누적 전하량을 같은 시간축에 놓고 전압과 온도가 잔량 추정에 쓰이는 이유를 설명한다. |
-| MUIC | 전원선과 신호선 → 핀의 전기적 특성 감지 → 연결 종류 판정 → 내부 신호 경로 전환. D+/D− 감지는 해당 기능을 지원하는 칩의 자료에 연결한다. |
-| USB Type-C | 플러그 방향 → 연결 확인용 CC1·CC2 핀 → 전력 역할. 커넥터 방향별로 연결되는 핀을 표시한다. |
-| USB PD | 공급 가능한 전력 조건 → 기기의 요청 → 수락 → 전원 준비 완료. 메시지 순서와 VBUS 변화를 나란히 보여 준다. |
 | 직접 충전 | 커패시터의 전하 저장 → 스위칭에 의한 전하 이동 → 변환비 → 조절 가능한 PD 전원(PPS)과의 연동. |
 | Power Meter·ADC | 측정 지점 → 연속 파형 → 샘플링 → 디지털 값과 단위. 파형 위에 실제로 값을 읽는 시점을 표시한다. |
 | IRQ·상태 전달 | 사건 발생 → 상태 기록 → 인터럽트 알림 → 프로세서의 상태 읽기. 사건 시각과 로그 시각을 한 시간축에 표시한다. |
@@ -81,10 +77,10 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 | 교재 장 | 공개 원문과 기존 소스 ID | 집필에 사용할 부분 |
 |---|---|---|
 | Charger | S33 [TI BQ25890/2](https://www.ti.com/lit/ds/symlink/bq25890.pdf) · S47 [TI SLUAAC9 · Understanding Power Module Operating Limits](https://www.ti.com/lit/pdf/sluaac9) | BQ25890의 기능 블록도에서 입력·SYS·배터리 위치를 잡고 IINLIM, ICHG, VREG로 상한·목표를 설명한다. SLUAAC9 §2 그림 2-1은 벅 스위칭 파형에 사용한다. |
-| Power Path·OTG·USB 보조 LDO | S32 [Maxim MAX77860](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77860.pdf) · S48 [ADI/Maxim MAX77818 데이터시트](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77818.pdf) | MAX77860의 순방향 벅·역방향 부스트·SAFEOUT 회로와 MAX77818의 CHGIN/WCIN 경로를 읽어 전력 방향을 그린다. |
 | Fuel Gauge | S53 [ADI/Maxim MAX17260 데이터시트](https://www.analog.com/media/en/technical-documentation/data-sheets/max17260.pdf) · S37 [TI SLUA450 · Impedance Track](https://www.ti.com/lit/an/slua450/slua450.pdf) | 센스 저항의 위치부터 전류 측정과 잔량 추정을 연결한다. ModelGauge와 Impedance Track의 설명에는 해당 제조사와 제품군을 표시한다. |
 | MUIC·BC1.2 | S39 [TI TSU6721](https://www.ti.com/lit/ds/symlink/tsu6721.pdf) · S49 [TI SLVA665 · TSU6721 Accessory and Charger Detection Flow](https://www.ti.com/lit/an/slva665/slva665.pdf) | TSU6721의 ID 감지와 신호 스위치를 읽고 SLVA665 §2 그림 4에서 D+/D− 검출 순서를 가져온다. |
-| Type-C·USB PD | S41 [TI TUSB320](https://www.ti.com/lit/ds/symlink/tusb320.pdf) · S50 [ST AN5164 · STEVAL-USBPD45C 전원 어댑터](https://www.st.com/resource/en/application_note/an5164-stevalusbpd45c-45-w-usb-typec-power-delivery-adapter-stmicroelectronics.pdf) | TUSB320은 CC 핀과 플러그 방향, AN5164 그림 25는 실제 PD 메시지의 시간 순서를 설명하는 데 쓴다. |
+| PDIC · Type-C·USB PD | S42 [MAX77958 PD 컨트롤러](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77958.pdf) · S41 [TI TUSB320](https://www.ti.com/lit/ds/symlink/tusb320.pdf) · S50 [ST AN5164 · STEVAL-USBPD45C 전원 어댑터](https://www.st.com/resource/en/application_note/an5164-stevalusbpd45c-45-w-usb-typec-power-delivery-adapter-stmicroelectronics.pdf) | TUSB320은 CC 핀과 플러그 방향, AN5164 그림 25는 실제 PD 메시지의 시간 순서를 설명하는 데 쓴다. |
+| Power Path·OTG·USB 보조 LDO | S32 [Maxim MAX77860](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77860.pdf) · S48 [ADI/Maxim MAX77818 데이터시트](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77818.pdf) | MAX77860의 순방향 벅·역방향 부스트·SAFEOUT 회로와 MAX77818의 CHGIN/WCIN 경로를 읽어 전력 방향을 그린다. |
 | 직접 충전·PPS | S56 [TI SLYT743 · The architecture of a switched-capacitor charger](https://www.ti.com/lit/an/slyt743/slyt743.pdf) · S51 [TI BQ25960 데이터시트](https://www.ti.com/lit/ds/symlink/bq25960.pdf) · S52 [TI TPS25751 데이터시트](https://www.ti.com/lit/ds/symlink/tps25751.pdf) | SLYT743 그림 2~3의 커패시터 접속, BQ25960 그림 8-1의 시스템 경로, TPS25751 그림 9-14~15의 PPS 전압과 메시지를 차례로 연결한다. |
 | Power Meter·ADC·IRQ | S34 [ADI LTC4162-L](https://www.analog.com/media/en/technical-documentation/data-sheets/ltc4162-l.pdf) · V18 [채널 선택과 결과 변환](https://github.com/kevios12/android_kernel_samsung_a556b/blob/cb5524e4f3acf18c9bdc144a738cc4c98112ae82/drivers/battery/charger/s2mf301_charger/s2mf301_pmeter.c#L136-L215) · V19 [IVR·ICR 상태 마스크](https://github.com/kevios12/android_kernel_samsung_a556b/blob/cb5524e4f3acf18c9bdc144a738cc4c98112ae82/drivers/battery/charger/s2mf301_charger/s2mf301_charger.h#L180-L187) | LTC4162-L 계측 채널에서 측정 지점을 잡고, S2MF301 공개 코드로 채널 선택·값 변환과 인터럽트 처리 시점을 설명한다. |
 | 보호 회로 | S46 [TI TPD6S300A](https://www.ti.com/lit/ds/symlink/tpd6s300a.pdf) · S58 [TI BQ297xx 단일 셀 팩 보호 IC 데이터시트](https://www.ti.com/lit/ds/symlink/bq2970.pdf) | 커넥터 CC/SBU 보호 위치와 배터리 팩의 차단 FET 위치를 각각 그린다. BQ297xx 그림 9-6에서 감지와 출력 전환 시점을 읽는다. |
@@ -95,21 +91,20 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 ### 추가 수집 경로와 순서
 
 1. **입문 용어.** [OpenStax 전위차 §19.1](https://openstax.org/books/college-physics-2e/pages/19-1-electric-potential-energy-potential-difference)과 [전류 §20.1](https://openstax.org/books/college-physics-2e/pages/20-1-current)에서 정의와 단위를 확인한다. 본문에는 한국어 정의와 IFPMIC 그림의 측정 위치를 함께 싣는다.
-2. **첫 Charger 장.** [TI BQ25890 제품 문서](https://www.ti.com/product/BQ25890)에서 최신 데이터시트의 개정판을 확인하고 [BQ25890EVM-664 평가 보드](https://www.ti.com/tool/BQ25890EVM-664)에서 사용자 가이드와 회로도를 수집한다. 칩의 기능 블록도와 보드의 측정 단자를 대응시키는 데 쓴다.
-3. **FG와 인터페이스.** [ADI MAX17260 자료실](https://www.analog.com/en/products/max17260.html)에서 센스 회로·기술 문서를, [USB-IF Document Library](https://www.usb.org/documents)에서 Battery Charging, Type-C, USB Power Delivery 규격을 찾는다. 규격의 전류·타이밍을 인용할 때는 해당 판의 절과 표까지 확인한다.
+2. **Charger.** [TI BQ25890 제품 문서](https://www.ti.com/product/BQ25890)에서 최신 데이터시트의 개정판을 확인하고 [BQ25890EVM-664 평가 보드](https://www.ti.com/tool/BQ25890EVM-664)에서 사용자 가이드와 회로도를 수집한다. 칩의 기능 블록도와 보드의 측정 단자를 대응시키는 데 쓴다.
+3. **FG·MUIC·PDIC.** [ADI MAX17260 자료실](https://www.analog.com/en/products/max17260.html)에서 센스 회로·기술 문서를, [USB-IF Document Library](https://www.usb.org/documents)에서 Battery Charging, Type-C, USB Power Delivery 규격을 찾는다. 규격의 전류·타이밍을 인용할 때는 해당 판의 절과 표까지 확인한다.
 4. **제품별 공백.** S2MU106 상세 전기 사양과 errata는 기존 색인에서 미확보다. S2MF301 공개 트리도 특정 보드의 구현 근거로 사용한다. 제품별 임계값과 복귀 조건은 해당 부품·리비전의 제조사 문서를 확보한 뒤 반영한다.
 
 새 자료는 문서명·제조사·부품·개정판·공개 URL·사용할 절이나 그림·연결할 교재 장을 함께 기록한다. 파형에는 데이터시트 실측, 평가 보드 측정, 교육용 모델 중 출처를 표시한다. Euiyun Lab과 Claude Artifact는 시각적 표현을 검토하는 별도 참고 항목으로 둔다.
 
 ## AI 학습자료 제작
 
-각 장의 원고에 핵심 개념, 용어의 첫 정의, 회로 위치, 공통 원리, 칩별 동작 조건과 원문 근거를 기록한다. AI는 이 원고를 바탕으로 쉬운 한국어 설명, 그림 옆 주석, 단계별 동작 대본과 음성 해설의 초안을 작성한다. Charger에는 전력 경로 그림, FG에는 전류와 전하량 그래프, PD에는 협상 타임라인처럼 해당 개념을 가장 잘 드러내는 형식을 사용한다.
+각 장의 원고에 핵심 개념, 용어의 첫 정의, 회로 위치, 공통 원리, 칩별 동작 조건과 원문 근거를 기록한다. AI는 이 원고를 바탕으로 쉬운 한국어 설명, 그림 옆 주석, 단계별 동작 대본과 음성 해설의 초안을 작성한다. Charger에는 전력 경로 그림, FG에는 전류와 전하량 그래프, MUIC에는 감지·신호 경로도, PDIC에는 협상 타임라인처럼 해당 개념을 가장 잘 드러내는 형식을 사용한다.
 
 편집자는 회로 연결과 화살표를 원문에 대조하고 그래프의 축·단위·부호·시점을 확인한다. 모의 파형에는 모델의 가정을, 실측 파형에는 부품과 측정 조건을 표시한다.
 
 ## 집필·배포 순서
 
-1. 공통 입문과 Charger 장을 작성한다. 첫 제작물은 전압 측정점과 전류 경로가 표시된 그림, 그림을 따라 읽는 짧은 본문이다.
-2. Power Path·OTG와 FG 장을 추가해 전력의 공급 방향과 배터리 잔량의 변화를 연결한다.
-3. MUIC·Type-C·PD·직접 충전, 측정·IRQ·보호, 선택 출력 IP 순으로 확장한다. 공개 전에는 개념의 도입 순서, 그림의 라벨, 칩별 근거를 확인한다.
-4. Linux·Android 심화 절에서 공개 드라이버의 sysfs 읽기 경로, 상태 통지와 단위 변환을 하드웨어 관측점과 연결한다.
+1. 공통 입문 다음에 **Charger → FG → MUIC → PDIC** 순으로 핵심 네 장을 집필한다. 장마다 기초 용어, 동작 설명, 주석 그림, 원문 근거를 갖춰 첫 교재로 공개한다.
+2. 네 장을 완성한 뒤 Power Path·OTG, 직접 충전·PPS, Power Meter·ADC, IRQ·보호, 선택 출력 IP로 확장한다.
+3. Linux·Android 심화 절에서 공개 드라이버의 sysfs 읽기 경로, 상태 통지와 단위 변환을 하드웨어 관측점과 연결한다.
