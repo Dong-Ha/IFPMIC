@@ -30,28 +30,35 @@
 | IRQ·상태 전달 | 사건 발생 → 상태 기록 → 인터럽트 알림 → 프로세서의 상태 읽기. 사건 시각과 로그 시각을 한 시간축에 표시한다. |
 | 보호 회로 | 감시 핀 → 허용 범위와 감지 시간 → 전류 제한 또는 경로 차단 → 복귀 조건. 입력·배터리·출력 보호의 위치를 구분한다. |
 | 플래시 LED | LED 전류 → 점등 시간 → 타임아웃. 지속 점등과 플래시 펄스의 전류 파형을 보여 준다. |
-| Haptic | 모터 단자 → 구동 파형 → 기계적 진동. 선형 진동자의 공진과 구동 주파수의 관계를 설명한다. |
 | USB 보조 LDO | 입력전압과 목표 출력전압 → 피드백 → 필요한 입출력 전압차. 전압을 유지할 수 있는 범위를 나타낸다. |
-| RGB LED | 색상별 채널 → 채널 전류 → 켜진 시간의 비율 → 밝기와 혼합색. |
 
 블록 구성은 제품별로 표시한다. 공통 개념도에는 기능 사이의 관계를, 실제 부품 그림에는 데이터시트의 회로 위치와 출처를 붙인다. IRQ는 여러 IP가 공유하는 관측 주제로 편성한다.
 
 ## 참고 프로젝트에서 가져올 설계
 
-| 참고 사례 | 공개된 구성 | 적용할 부분 |
+| 참고 프로젝트에서 볼 요소 | IFPMIC 화면과 구현 방식 | 구현 후 확인할 동작 |
 |---|---|---|
-| Euiyun 웹 교과서·SemiBooks | 시리즈는 HTML·JavaScript·Workers, SemiBooks는 반도체 분야별 교과서 | IP마다 원문·동작 설명·실험을 한 장으로 묶는다. |
-| 물리 실험실 | TypeScript·Matter.js·Vite | 조건에 따른 변화를 단위가 표시된 그래프로 보여 준다. 전력 모델은 전력 수지와 상태 전이만 직접 기술한다. |
-| Korea Privacy Dev Guide | Astro·Starlight | 용어 검색과 목차를 갖춘 기술 문서 구조를 활용한다. |
+| [SemiBooks](https://semi.euiyun.com/)의 읽는 순서와 장면 바로가기 | 첫 화면의 네 IP 이름을 각 장으로 연결한다. 장 안에서는 용어 정의 바로 아래에 주석 그림을 배치한다. 각 절에 고정 앵커를 두고 목차와 그림 바로가기가 같은 절을 가리키게 한다. | ‘입력전류’ 링크를 바로 열었을 때 첫 화면에서 정의와 측정 위치를 함께 읽을 수 있다. |
+| [물리 실험실](https://euiyun.com/projects/physics/)의 조건 변경, 단위가 있는 그래프, 모델 가정 펼치기 | MDX 본문에 기본 상태의 그림과 캡션을 먼저 표시한다. 조작 가능한 그림만 TypeScript로 활성화한다. 선택한 단계나 입력값을 한 곳에 보관하고 SVG 표시와 캡션을 함께 갱신한다. 그래프에는 축 이름과 단위를 붙이고 계산 가정은 그림 아래에서 펼친다. | 조건을 바꾸면 강조된 경로·수치·설명이 같은 상태를 가리킨다. 조작하지 않아도 기본 상태의 의미가 보인다. |
+| [Korea Privacy Dev Guide](https://euiyun.com/projects/privacy-guide/)의 주제별 기술 문서 구성 | Starlight 사이드바의 첫 묶음을 공통 입문과 핵심 네 장으로 구성한다. 각 절의 첫 정의에 한국어 이름·영문·약어를 함께 적어 검색에 노출한다. 제조사 원문 링크는 해당 도식의 캡션에 붙인다. | ‘연료게이지’와 ‘Fuel Gauge’ 어느 쪽으로 검색해도 FG 정의에 도달하고 그 자리에서 근거 문서를 열 수 있다. |
 
-참고 목록은 [Euiyun Lab 프로젝트](https://euiyun.com/projects/)에서 확인할 수 있다.
+### 핵심 네 장의 그림 동작
+
+| 장 | 첫 화면 | 독자가 조작할 때 바뀌는 부분 |
+|---|---|---|
+| Charger | 입력·시스템·배터리 경로와 각 전류의 방향을 표시한다. | CC·CV 구간을 선택하면 두 그래프의 같은 시간대가 강조되고, 해당 구간에서 조절하는 물리량을 캡션에 표시한다. |
+| FG | 전류 그래프와 누적 전하량 그래프를 위아래로 배치하고 전류 부호 기준을 적는다. | 시간 커서를 옮기면 두 그래프의 같은 시점과 그때까지 누적된 전하량이 함께 표시된다. |
+| MUIC | 커넥터 핀, 감지 회로, 내부 스위치를 고정된 위치에 그린다. | 연결 상태를 선택하면 해당 칩에서 감지에 쓰는 핀과 선택된 신호 경로를 선 모양과 라벨로 강조한다. |
+| PDIC | CC 메시지와 VBUS 전압을 하나의 시간축에 배치한다. | 이전·다음 단계로 이동하면 메시지, 전압 전환 구간, 설명이 함께 이동한다. 요청·수락 시점과 전원 준비 완료 시점은 따로 표시한다. |
+
+좁은 화면에서는 본문·그림·조작부를 세로로 배치한다. 단계 이동에는 키보드로 작동하는 버튼을 사용하고, 방향키는 그림 조작부에 포커스가 있을 때 처리한다.
 
 ## 권장 기술 스택
 
 | 역할 | 선택 | 이유 |
 |---|---|---|
 | 교재·탐색 | Astro + Starlight, Markdown | 기존 표·출처·코드 탐색 경로를 옮기고 한국어 목차와 검색을 제공한다. |
-| 실습이 있는 장 | MDX + TypeScript | 같은 페이지에 조작부를 넣고 계산 모델과 화면 표시를 분리한다. 첫 실험은 입력 두 개와 결과 그래프만으로 구성한다. |
+| 실습이 있는 장 | MDX + TypeScript | 같은 페이지에 조작부를 넣고 계산 모델과 화면 표시를 분리한다. 각 장의 조작부는 위에 정한 상태 선택 또는 시간 탐색에 맞춘다. |
 | 도식 | Mermaid, SVG | probe·IRQ 순서는 빌드 시 렌더링한 Mermaid, 전력 경로와 전류 그래프는 같은 모델 값으로 갱신하는 SVG로 표현한다. |
 | 실습 검증 | Vitest, 후속 Linux C·KUnit | 브라우저 계산의 단위·경계값을 검증하고, 심화 과정에서는 드라이버 변환 함수와 오류 경로를 독립적으로 실행한다. |
 | 배포 후보 | GitHub Actions + GitHub Pages | 저장소의 문서와 모델을 함께 검토하고 정적 사이트로 배포한다. |
@@ -84,7 +91,7 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 | 직접 충전·PPS | S56 [TI SLYT743 · The architecture of a switched-capacitor charger](https://www.ti.com/lit/an/slyt743/slyt743.pdf) · S51 [TI BQ25960 데이터시트](https://www.ti.com/lit/ds/symlink/bq25960.pdf) · S52 [TI TPS25751 데이터시트](https://www.ti.com/lit/ds/symlink/tps25751.pdf) | SLYT743 그림 2~3의 커패시터 접속, BQ25960 그림 8-1의 시스템 경로, TPS25751 그림 9-14~15의 PPS 전압과 메시지를 차례로 연결한다. |
 | Power Meter·ADC·IRQ | S34 [ADI LTC4162-L](https://www.analog.com/media/en/technical-documentation/data-sheets/ltc4162-l.pdf) · V18 [채널 선택과 결과 변환](https://github.com/kevios12/android_kernel_samsung_a556b/blob/cb5524e4f3acf18c9bdc144a738cc4c98112ae82/drivers/battery/charger/s2mf301_charger/s2mf301_pmeter.c#L136-L215) · V19 [IVR·ICR 상태 마스크](https://github.com/kevios12/android_kernel_samsung_a556b/blob/cb5524e4f3acf18c9bdc144a738cc4c98112ae82/drivers/battery/charger/s2mf301_charger/s2mf301_charger.h#L180-L187) | LTC4162-L 계측 채널에서 측정 지점을 잡고, S2MF301 공개 코드로 채널 선택·값 변환과 인터럽트 처리 시점을 설명한다. |
 | 보호 회로 | S46 [TI TPD6S300A](https://www.ti.com/lit/ds/symlink/tpd6s300a.pdf) · S58 [TI BQ297xx 단일 셀 팩 보호 IC 데이터시트](https://www.ti.com/lit/ds/symlink/bq2970.pdf) | 커넥터 CC/SBU 보호 위치와 배터리 팩의 차단 FET 위치를 각각 그린다. BQ297xx 그림 9-6에서 감지와 출력 전환 시점을 읽는다. |
-| 플래시 LED·Haptic·RGB LED | S54 [TI LM3644 데이터시트](https://www.ti.com/lit/ds/symlink/lm3644.pdf) · S55 [TI DRV2605L 데이터시트](https://www.ti.com/lit/ds/symlink/drv2605l.pdf) · S59 [TI LP5562 LED 드라이버 데이터시트](https://www.ti.com/lit/ds/symlink/lp5562.pdf) | LM3644의 Flash/Torch 파형, DRV2605L의 선형 진동자 피드백, LP5562의 채널 전류와 PWM을 각 장의 근거로 쓴다. |
+| 플래시 LED | S54 [TI LM3644 데이터시트](https://www.ti.com/lit/ds/symlink/lm3644.pdf) | Flash/Torch 모드의 전류 파형과 점등 시간을 설명한다. |
 
 심화 절에서는 S04 [Linux v6.12 power_supply class](https://docs.kernel.org/6.12/power/power_supply_class.html)로 속성과 단위를 확인하고, S20 [AOSP Health](https://source.android.com/docs/core/perf/health)로 Android 관측 경로를 연결한다. 직접 충전의 보드 배치는 S30 [NU2111A V1.0, 1쪽 그림 1](https://www.nuvoltatech.com.cn/uploads/92567801_1755850958.pdf)을 참고한다.
 
@@ -106,5 +113,5 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 ## 집필·배포 순서
 
 1. 공통 입문 다음에 **Charger → FG → MUIC → PDIC** 순으로 핵심 네 장을 집필한다. 장마다 기초 용어, 동작 설명, 주석 그림, 원문 근거를 갖춰 첫 교재로 공개한다.
-2. 네 장을 완성한 뒤 Power Path·OTG, 직접 충전·PPS, Power Meter·ADC, IRQ·보호, 선택 출력 IP로 확장한다.
+2. 네 장을 완성한 뒤 Power Path·OTG, 직접 충전·PPS, Power Meter·ADC, IRQ·보호, 플래시 LED·USB 보조 LDO로 확장한다.
 3. Linux·Android 심화 절에서 공개 드라이버의 sysfs 읽기 경로, 상태 통지와 단위 변환을 하드웨어 관측점과 연결한다.
