@@ -1,0 +1,76 @@
+---
+import type { WaveLesson } from '../data/waves';
+const { lesson } = Astro.props as { lesson: WaveLesson };
+const left = 44, right = 344;
+const x = (position: number) => left + (right - left) * position;
+---
+<wave-figure>
+  <figure>
+    <figcaption><strong>{lesson.title}</strong><small>교육용 개념 파형 · {lesson.axis}</small></figcaption>
+    <svg viewBox={`0 0 360 ${lesson.traces.length * 106 + 42}`} role="img" aria-label={lesson.description}>
+      {lesson.traces.map((trace, index) => {
+        const top = index * 106 + 30;
+        const y = (v: number) => top + 58 * (trace.max - v) / (trace.max - trace.min);
+        return <g>
+          <text x="8" y={top - 8} class="signal">{trace.label}</text>
+          {trace.ticks.map(value => <g>
+            <line x1={left} x2={right} y1={y(value)} y2={y(value)} class="grid"/>
+            <text x={left-6} y={y(value)+4} text-anchor="end">{value}</text>
+          </g>)}
+          <polyline points={trace.points.map(([t,v]) => x(t)+','+y(v)).join(' ')} class:list={['trace', { secondary:index===1 }]}/>
+        </g>;
+      })}
+      {lesson.stages.map((stage, i) => <g data-marker class:list={['mark',{active:i===0}]}>
+        <line x1={x(stage.t)} x2={x(stage.t)} y1="26" y2={lesson.traces.length * 106} />
+        <text x={x(stage.t)} y={lesson.traces.length * 106+14} text-anchor="middle">{stage.tick}</text>
+      </g>)}
+      <text x={right} y={lesson.traces.length*106+35} text-anchor="end">{lesson.axis} →</text>
+    </svg>
+  </figure>
+  <div class="controls" hidden aria-label="관측 지점 선택">
+    {lesson.stages.map((stage,i) => <button type="button" aria-pressed={i===0}>{stage.label}</button>)}
+  </div>
+  <p class="reading" aria-live="polite" hidden></p>
+  <template>{JSON.stringify(lesson.stages.map(stage => stage.reading))}</template>
+</wave-figure>
+<script>
+  class WaveFigure extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLElement>('.controls')!;
+      if (!controls.hidden) return;
+      const output = this.querySelector<HTMLElement>('.reading')!;
+      const captions: string[] = JSON.parse(this.querySelector('template')!.content.textContent!);
+      const buttons = [...controls.querySelectorAll('button')];
+      const markers = [...this.querySelectorAll('[data-marker]')];
+      const select = (index: number) => {
+        buttons.forEach((button,i) => button.setAttribute('aria-pressed', String(i === index)));
+        markers.forEach((marker,i) => marker.classList.toggle('active',i === index));
+        output.textContent = captions[index];
+      };
+      buttons.forEach((button,i) => button.addEventListener('click', () => select(i)));
+      select(0);
+      controls.hidden = output.hidden = false;
+    }
+  }
+  if (!customElements.get('wave-figure')) customElements.define('wave-figure', WaveFigure);
+</script>
+<style>
+  wave-figure {display:block; margin-block:1.4rem;}
+  figure {margin:0;background:#112e31;color:#e7f3ea;border-radius:10px;padding:1rem;}
+  figcaption {display:flex;justify-content:space-between;align-items:baseline;gap:.4rem 1rem;flex-wrap:wrap;}
+  small {color:#b8d5c8;font-size:.8rem;}
+  svg {width:100%;max-width:37rem;display:block;margin:1rem auto 0;}
+  svg text {font:11px system-ui,sans-serif;fill:#d1e6de;}
+  .signal {font-weight:700;fill:white;}
+  line,.trace {vector-effect:non-scaling-stroke;}
+  .grid {stroke:#45605e;}
+  .trace {fill:none;stroke:#9ce0c1;stroke-width:3;stroke-linejoin:round;}
+  .secondary {stroke:#ffd093;}
+  .mark line {stroke:#8fa7a2;stroke-dasharray:2 5;opacity:.4;}
+  .mark.active line {stroke:#fff;stroke-dasharray:5 3;opacity:1;}
+  .mark.active text {font-weight:bold;fill:white;}
+  .controls:not([hidden]) {display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.85rem;}
+  button {cursor:pointer;padding:.5rem .75rem;min-height:44px;border:1px solid var(--sl-color-gray-4);border-radius:5px;background:var(--sl-color-bg);color:var(--sl-color-text);font:inherit;}
+  button[aria-pressed=true] {background:var(--sl-color-accent-low);color:var(--sl-color-accent-high);box-shadow:inset 0 -3px var(--sl-color-accent);}
+  .reading {border-inline-start:3px solid var(--sl-color-accent);padding-inline-start:.8rem;}
+</style>
