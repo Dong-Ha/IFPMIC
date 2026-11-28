@@ -38,3 +38,7 @@ MAX17260의 ModelGauge m5는 전류 누적 경로와 전압 기반 추정을 결
 | 추정·보정 | ModelGauge m5 ALGORITHM |
 
 [MAX17260 그림 2 · 19쪽 열기 ↗](https://www.analog.com/media/en/technical-documentation/data-sheets/max17260.pdf#page=19)
+
+## 파형으로 이어 읽기
+
+[FG · 전류와 누적 전하량](../../waves/fuel-gauge/)

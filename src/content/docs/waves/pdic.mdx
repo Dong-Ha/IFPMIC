@@ -1,0 +1,24 @@
+---
+title: PDIC · 계약 메시지와 VBUS
+description: CC에서 교환한 메시지와 VBUS에서 측정한 전압을 같은 사건 순서에 놓는다.
+sidebar:
+  order: 3
+---
+import WaveFigure from '../../../components/WaveFigure.astro';
+import { pd } from '../../../data/waves';
+
+## 관측 위치
+
+![어댑터와 PD 제어부 사이의 CC 메시지 경로와 별도의 VBUS 전력 경로](/IFPMIC/figures/pdic.svg)
+
+**활성 CC 핀**에서 PD 분석기가 해석한 메시지를 읽는다. **커넥터 VBUS와 기준점 사이**에서는 전압을 관측한다. 아래 그림은 5 V를 공급받던 단말이 9 V 고정 전원을 요청한 흐름이다. 아래쪽의 사건 이름은 CC에서 관측한 메시지를 가리킨다.
+
+<WaveFigure lesson={pd} />
+
+## 수락과 전원 준비는 다른 사건이다
+
+공급 조건을 담은 Source_Capabilities를 받은 단말은 Request로 조건을 선택한다. Accept는 요청 수락을 알린다. 공급자가 출력을 전환하고 안정시킨 뒤 PS_RDY를 보낸다. 수락 시각에 VBUS까지 이미 9 V였다고 읽으면 두 관측 지점을 혼동하게 된다.
+
+교육용 그림에서는 패킷별 GoodCRC와 전압 리플을 생략했다. 가로축은 사건 순서이며 선분의 기울기에서 실제 전압 상승 시간이나 규격 한계를 구할 수 없다. 원문 그림 25에서 협상 메시지의 순서를, 그림 27에서 해당 보드의 5 V → 9 V 전환을 확인할 수 있다. 여기서 읽는 전압의 끝점은 포트다.
+
+[ST AN5164 그림 25 · 협상 기록, 18쪽](https://www.st.com/resource/en/application_note/an5164-stevalusbpd45c-45-w-usb-typec-power-delivery-adapter-stmicroelectronics.pdf#page=18) · [그림 27 · VBUS 전환, 19쪽](https://www.st.com/resource/en/application_note/an5164-stevalusbpd45c-45-w-usb-typec-power-delivery-adapter-stmicroelectronics.pdf#page=19)

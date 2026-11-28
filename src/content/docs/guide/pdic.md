@@ -38,3 +38,7 @@ Source가 제공 가능한 전압·전류 조건을 알리면 Sink가 원하는 
 | Type-C·PD 컨트롤러 | MAX77958 |
 
 [MAX77958 Simplified Block Diagram · 2쪽 열기 ↗](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77958.pdf#page=2)
+
+## 파형으로 이어 읽기
+
+[PDIC · 계약 메시지와 VBUS](../../waves/pdic/)

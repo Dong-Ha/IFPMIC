@@ -39,3 +39,7 @@ VBUS는 단말로 전력이 들어오는 전원선이다. 이 교재는 충전 �
 | 충전전류 목표 | ICHG_REF |
 
 [BQ25890/2 §9.1 · 18쪽 열기 ↗](https://www.ti.com/lit/ds/symlink/bq25890.pdf#page=18)
+
+## 파형으로 이어 읽기
+
+[Charger · CC와 CV 파형](../../waves/charger/)

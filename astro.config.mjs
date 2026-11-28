@@ -9,7 +9,10 @@ export default defineConfig({
     title: 'IFPMIC 핸드북',
     defaultLocale: 'root',
     locales: { root: { label: '한국어', lang: 'ko' } },
-    sidebar: [{ label: 'IFPMIC 입문', items: [{ autogenerate: { directory: 'guide' } }] }],
+    sidebar: [
+      { label: 'IFPMIC 입문', items: [{ autogenerate: { directory: 'guide' } }] },
+      { label: '파형 읽기', items: [{ autogenerate: { directory: 'waves' } }] },
+    ],
     customCss: ['./src/styles/handbook.css'],
   })],
 });

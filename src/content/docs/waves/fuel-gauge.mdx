@@ -1,0 +1,24 @@
+---
+title: FG · 전류와 누적 전하량
+description: 같은 시각의 순전류와 전하량 변화의 기울기를 읽는다.
+sidebar:
+  order: 2
+---
+import WaveFigure from '../../../components/WaveFigure.astro';
+import { gauge } from '../../../data/waves';
+
+## 관측 위치
+
+![셀 전류를 측정하고 전하량을 누적해 잔량 추정 블록으로 전달하는 경로](/IFPMIC/figures/fuel-gauge.svg)
+
+입력은 **센스 저항을 지나는 셀 순전류**, 누적 결과는 **전하 누적 블록의 시작 시점 대비 변화량**이다. 충전 방향을 양수로 두었다. 원문에서는 각각 RSENSE와 COULOMB COUNTER INTEGRATOR를 따라간다.
+
+<WaveFigure lesson={gauge} />
+
+## 위 곡선의 높이가 아래 곡선의 기울기가 된다
+
+처음 20분 동안 +0.6 A가 흐르면 전하량은 0.2 Ah만큼 증가한다. 20~40분에는 순전류가 0이라 아래 곡선이 수평이다. 40~60분에는 −0.3 A가 흘러 100 mAh를 사용한다. 따라서 마지막 점은 처음보다 100 mAh 높은 위치다. 그래프를 읽을 때는 두 세로축의 단위인 A와 mAh를 함께 본다.
+
+이 모델은 각 구간의 전류를 일정하게 두고 센스 오차를 생략했다. 시작점의 0 mAh는 변화량의 기준점이다. 절대 잔여 용량과 보고 SOC를 얻으려면 초기 상태와 용량 기준, 해당 FG의 추정 과정이 필요하다. MAX17260은 전하 누적과 전압 기반 추정을 결합한다.
+
+[ADI MAX17260 그림 2 · ModelGauge m5 Algorithm, 19쪽](https://www.analog.com/media/en/technical-documentation/data-sheets/max17260.pdf#page=19)

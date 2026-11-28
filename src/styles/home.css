@@ -26,3 +26,8 @@ h2 { font-size:1.55rem; letter-spacing:-.045em }
 .chapter h3 { margin:0; font-size:1.32rem }.chapter small { font-size:.88rem; font-weight:500 }.chapter p { margin:.4em 0 0;color:#536660;font-size:.91rem }.next { margin-left:auto }
 footer { margin-top:48px; padding-block:20px; color:#51655c;font-size:.84rem }
 @media(max-width:740px){ .hero,.chapter-list {grid-template-columns:1fr}.hero { gap:28px;padding-block:40px }.bar {height:58px}nav {gap:14px}.chapter {padding-block:17px}.map {padding:14px 8px}.map svg { margin-block:5px } }
+
+.wave-links { margin-top: 3rem; }
+.wave-links p { color: #405651; }
+.wave-links ul { display:flex; gap:.75rem 2rem; flex-wrap:wrap; list-style:none; padding:0; }
+.wave-links a { display:inline-block; padding:.5rem 0; color:#1d5144; text-decoration:underline; text-underline-offset:.25em; }
