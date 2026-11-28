@@ -1,0 +1,15 @@
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+
+export default defineConfig({
+  site: 'https://dong-ha.github.io',
+  base: '/IFPMIC',
+  trailingSlash: 'always',
+  integrations: [starlight({
+    title: 'IFPMIC 핸드북',
+    defaultLocale: 'root',
+    locales: { root: { label: '한국어', lang: 'ko' } },
+    sidebar: [{ label: 'IFPMIC 입문', items: [{ autogenerate: { directory: 'guide' } }] }],
+    customCss: ['./src/styles/handbook.css'],
+  })],
+});

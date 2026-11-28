@@ -1,0 +1,12 @@
+:root[data-theme='light'] {
+  --sl-color-accent: #00675e;
+  --sl-color-accent-high: #114c46;
+  --sl-color-accent-low: #ddf3ea;
+  --sl-color-bg-nav: #f7f8f3;
+}
+:root { --sl-content-width: 48rem; }
+.sl-markdown-content { word-break: keep-all; overflow-wrap: anywhere; }
+.sl-markdown-content p { line-height: 1.85; }
+.sl-markdown-content th { white-space: nowrap; }
+.sl-markdown-content img { border-radius: 10px; background: #102d30; }
+:focus-visible { outline: 3px solid #d07812; outline-offset: 3px; }
