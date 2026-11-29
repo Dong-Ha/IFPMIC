@@ -37,3 +37,7 @@ sidebar:
 | MAX77818 · 이중 입력 경로 | CHGIN 외에 WCIN이라는 별도 입력도 있다. WCIN에서 CHGIN 쪽으로 공급하는 모드가 있으므로, OTG라는 이름을 만나면 해당 모드 그림에서 켜진 스위치와 실제 공급원부터 확인한다. [MAX77818, 41·44쪽](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77818.pdf#page=44) |
 
 세 그림에서 변한 것은 핀의 위치가 아니라 **누가 전력을 내고 어디서 쓰는가**다. 입력 제약을 확인하려면 VBUS와 BAT를 함께 보고, 배터리가 방전 중이라면 그 전력이 SYS에서 소비되는지 포트를 통해 외부까지 가는지 따라간다.
+
+## 직접 충전으로 이어 읽기
+
+[직접 충전·PPS · 배터리 전압과 어댑터 요청](../../system/direct-charge-pps/)

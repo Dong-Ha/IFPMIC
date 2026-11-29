@@ -38,3 +38,7 @@ Sink가 다른 고정 전원 조건을 선택해 활성 CC 핀으로 **Request**
 | 커넥터의 VBUS 전압 | 기존 9 V가 유지됐는지, 공급이 내려갔다가 기본 5 V로 돌아왔는지 읽는다. |
 
 칩의 사건 코드에는 그 순간의 VBUS 측정값이 들어 있지 않다. CC 기록에서는 **무슨 합의가 유효한지**, 전압 기록에서는 **포트가 실제로 어디까지 전환됐는지**를 같은 시간 순서에서 짚으면 된다. 여기서 읽은 9 V와 5 V의 측정 위치는 USB 커넥터다. [MAX77958 데이터시트 · PD_STATUS0와 PDMsg, 54–55쪽](https://www.analog.com/media/en/technical-documentation/data-sheets/max77958.pdf#page=54)
+
+## 직접 충전으로 이어 읽기
+
+[직접 충전·PPS · 배터리 전압과 어댑터 요청](../../system/direct-charge-pps/)
