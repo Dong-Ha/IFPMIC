@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 364" role="img" aria-labelledby="title desc">
+<title id="title">기존 9 V 고정 계약에서 출발하는 두 경로</title>
+<desc id="desc">요청 거절 시 9 V 계약이 유지된다. 하드 리셋 시 VBUS는 안전 저전압을 거쳐 기본 5 V 범위로 복귀한다. 두 가로축은 독립된 사건 순서다.</desc>
+<rect width="380" height="364" rx="10" fill="#112e31"/>
+<g fill="#eff8f3" font-family="system-ui,sans-serif" font-size="14">
+<text x="14" y="26" font-size="17" font-weight="bold">새 요청 거절 · 기존 계약 유지</text>
+<text x="15" y="63">CC</text><text x="102" y="63">Request</text><text x="215" y="63">Reject</text>
+<g stroke="#8fa9a4" stroke-dasharray="3 4"><path d="M126 70v42 M237 70v42 M124 231v72"/></g>
+<text x="15" y="102">9 V</text><path d="M65 98h290" fill="none" stroke="#9ce0c1" stroke-width="3"/>
+<text x="65" y="137" fill="#c4dcd0">VBUS · 9 V 공급 지속</text>
+<path d="M14 158h350" stroke="#52716a"/>
+<text x="14" y="187" font-size="17" font-weight="bold">Hard Reset · 기존 계약 종료</text>
+<text x="15" y="222">CC</text><text x="87" y="222">Hard Reset</text>
+<g font-size="13"><text x="15" y="251">9 V</text><text x="15" y="278">5 V</text><text x="8" y="311">vSafe0V</text></g>
+<path d="M65 247h79l31 60h53l28-33h99" fill="none" stroke="#ffcf92" stroke-width="3" stroke-linejoin="round"/>
+<text x="245" y="299" font-size="13">기본 5 V 복귀</text>
+<text x="15" y="345" fill="#c4dcd0">사건 순서 →</text><text x="359" y="345" text-anchor="end" fill="#c4dcd0">교육용 개념도 · 시간 간격 생략</text></g></svg>
