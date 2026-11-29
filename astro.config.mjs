@@ -12,6 +12,7 @@ export default defineConfig({
     sidebar: [
       { label: 'IFPMIC 입문', items: [{ autogenerate: { directory: 'guide' } }] },
       { label: '파형 읽기', items: [{ autogenerate: { directory: 'waves' } }] },
+      { label: '핵심 IP 심화', items: [{ autogenerate: { directory: 'deep' } }] },
     ],
     customCss: ['./src/styles/handbook.css'],
   })],

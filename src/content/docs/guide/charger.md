@@ -43,3 +43,5 @@ VBUS는 단말로 전력이 들어오는 전원선이다. 이 교재는 충전 �
 ## 파형으로 이어 읽기
 
 [Charger · CC와 CV 파형](../../waves/charger/)
+
+[Charger 심화 · 입력 조절과 과전압 보호](../../deep/charger/)
