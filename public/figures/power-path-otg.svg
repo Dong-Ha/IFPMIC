@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 525" role="img" aria-labelledby="title desc">
+<title id="title">같은 충전 회로에서 읽는 세 전력 경로</title>
+<desc id="desc">충전 중에는 VBUS에서 SYS와 BAT로 전력이 간다. 보충 공급 중에는 VBUS와 BAT가 함께 SYS를 공급한다. OTG에서는 BAT에서 변환단을 거쳐 VBUS의 외부 기기로 전력이 간다.</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="#b1ead2"/></marker></defs>
+<rect width="372" height="525" fill="#112e31" rx="10"/>
+<g font-family="system-ui,sans-serif" fill="#eef8f3">
+<g transform="translate(0 0)">
+<text x="15" y="25" font-weight="bold" font-size="17">어댑터가 SYS와 배터리에 공급</text>
+<g font-size="14" text-anchor="middle"><text x="38" y="64">VBUS</text><text x="38" y="88">어댑터</text>
+<rect x="110" y="48" width="84" height="37" rx="5" fill="#205050" stroke="#8fb8a7"/><text x="152" y="72">강압</text><text x="309" y="64">SYS</text><text x="309" y="88">단말 부하</text><text x="231" y="147">BAT · 배터리</text></g>
+<g fill="none" stroke="#b1ead2" stroke-width="2.5" marker-end="url(#arrow)"><path d="M62 66h44"/><path d="M194 66h35"/><path d="M230 66h54"/><path d="M230 66v55"/></g>
+<circle cx="230" cy="66" r="3.2" fill="#b1ead2"/><path d="M15 166H357" stroke="#52716a"/></g>
+<g transform="translate(0 175)">
+<text x="15" y="25" font-weight="bold" font-size="17">입력과 배터리가 함께 SYS에 공급</text>
+<g font-size="14" text-anchor="middle"><text x="38" y="64">VBUS</text><text x="38" y="88">어댑터</text>
+<rect x="110" y="48" width="84" height="37" rx="5" fill="#205050" stroke="#8fb8a7"/><text x="152" y="72">강압</text><text x="309" y="64">SYS</text><text x="309" y="88">단말 부하</text><text x="231" y="147">BAT · 배터리</text></g>
+<g fill="none" stroke="#b1ead2" stroke-width="2.5" marker-end="url(#arrow)"><path d="M62 66h44"/><path d="M194 66h35"/><path d="M230 66h54"/><path d="M230 121V70"/></g>
+<circle cx="230" cy="66" r="3.2" fill="#b1ead2"/><path d="M15 166H357" stroke="#52716a"/></g>
+<g transform="translate(0 350)">
+<text x="15" y="25" font-weight="bold" font-size="17">배터리가 USB 포트 밖으로 공급</text>
+<g font-size="14" text-anchor="middle"><text x="38" y="64">VBUS</text><text x="38" y="88">외부 기기</text>
+<rect x="110" y="48" width="84" height="37" rx="5" fill="#205050" stroke="#8fb8a7"/><text x="152" y="72">승압</text><text x="309" y="64">SYS</text><text x="309" y="88">단말 부하</text><text x="231" y="147">BAT · 배터리</text></g>
+<g fill="none" stroke="#b1ead2" stroke-width="2.5" marker-end="url(#arrow)"><path d="M109 66H62"/><path d="M230 66H197"/><path d="M230 66h54"/><path d="M230 121V70"/></g>
+<circle cx="230" cy="66" r="3.2" fill="#b1ead2"/></g>
+</g></svg>
