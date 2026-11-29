@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 544" role="img" aria-labelledby="title desc">
+<title id="title">직접 충전 경로와 두 상태에서의 커패시터 접속</title>
+<desc id="desc">VBUS에서 시스템용 주 충전기와 배터리용 2:1 경로가 갈라진다. 첫 상태에서는 입력과 배터리 사이에 커패시터가 놓이고, 다음 상태에서는 같은 커패시터가 배터리와 병렬로 놓인다.</desc>
+<defs><marker id="arr" markerWidth="5" markerHeight="5" refX="7" refY="4" viewBox="0 0 8 8" orient="auto"><path d="M0 0 8 4 0 8z" fill="#b1ead2"/></marker></defs>
+<rect width="380" height="544" rx="10" fill="#112e31"/>
+<g font-family="system-ui,sans-serif" font-size="15" fill="#f0f8f5">
+<text x="15" y="28" font-size="17" font-weight="bold">단말 안의 두 전력 경로</text>
+<g text-anchor="middle"><text x="44" y="85">VBUS</text><text x="189" y="62">주 충전기</text><text x="189" y="122">2:1 변환단</text><text x="321" y="62">SYS</text><text x="321" y="122">BAT</text></g>
+<g stroke="#b1ead2" fill="none" stroke-width="2.5" marker-end="url(#arr)"><path d="M72 81h36V57h36"/><path d="M108 81v36h36"/><path d="M230 57h64"/><path d="M237 117h57"/></g>
+<text x="16" y="156" fill="#c4dcd0" font-size="13">직접 충전 중인 경로를 강조한 기능도</text>
+<g transform="translate(0 175)"><path d="M14 0h351" stroke="#53716a"/><text x="15" y="30" font-size="16" font-weight="bold">첫 상태 · 커패시터에 전하가 쌓인다</text><g fill="none" stroke="#b1ead2" stroke-width="2.5"><path d="M110 57h44v33m-20 0h40m-40 9h40m-20 0v33h-44"/></g><text x="12" y="62">변환단 입력</text><text x="12" y="137">BAT (+)</text><text x="187" y="96">CFLY</text><text x="187" y="120" fill="#ffda9c">양단 전압 ≈ VIN − VBAT</text><text x="15" y="162" font-size="13" fill="#c4dcd0">입력에서 배터리까지 두 소자가 직렬로 연결된다.</text></g><g transform="translate(0 356)"><path d="M14 0h351" stroke="#53716a"/><text x="15" y="30" font-size="16" font-weight="bold">다음 상태 · 커패시터가 전하를 건넨다</text><g fill="none" stroke="#b1ead2" stroke-width="2.5"><path d="M110 57h44v33m-20 0h40m-40 9h40m-20 0v33h-44"/></g><text x="12" y="62">BAT (+)</text><text x="12" y="137">GND</text><text x="187" y="96">CFLY</text><text x="187" y="120" fill="#ffda9c">양단 전압 ≈ VBAT</text><text x="15" y="162" font-size="13" fill="#c4dcd0">같은 두 단자에 배터리와 커패시터가 연결된다.</text></g>
+</g></svg>
