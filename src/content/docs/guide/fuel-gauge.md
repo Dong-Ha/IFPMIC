@@ -42,3 +42,5 @@ MAX17260의 ModelGauge m5는 전류 누적 경로와 전압 기반 추정을 결
 ## 파형으로 이어 읽기
 
 [FG · 전류와 누적 전하량](../../waves/fuel-gauge/)
+
+[FG 심화 · 부하 변화와 잔량 추정](../../deep/fuel-gauge/)
