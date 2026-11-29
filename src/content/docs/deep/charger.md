@@ -42,3 +42,7 @@ BQ25890/2는 이때도 충전전류를 줄인다. 입력전류는 상한 근처�
 | 입력 과전압 감지 후 스위칭 정지 | ACOV, V(ACOV), CHRG_FAULT |
 
 다른 칩을 읽을 때는 그 제품의 이름부터 확인한다. S2MF301 공개 드라이버에는 IVR_STATUS와 ICR_STATUS라는 별도 상태 마스크가 있다. 이 헤더에서 확인되는 것은 상태의 이름과 비트 위치다. 위에서 읽은 TI 제품의 임계값과 복귀 조건은 TI 제품에 한정된다. [S2MF301 공개 드라이버의 상태 정의](https://github.com/kevios12/android_kernel_samsung_a556b/blob/cb5524e4f3acf18c9bdc144a738cc4c98112ae82/drivers/battery/charger/s2mf301_charger/s2mf301_charger.h#L179-L188)
+
+## 시스템 전력 경로로 이어 읽기
+
+[Power Path·OTG · 입력과 배터리에서 SYS와 USB 포트까지](../../system/power-path-otg/)
