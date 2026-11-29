@@ -39,3 +39,7 @@ MUIC 장의 끝점은 연결 종류와 선택된 신호 경로다. Type-C의 연
 | 커넥터 신호 핀 | DP / DM / ID |
 
 [TSU6721 Block Diagram · 3쪽 열기 ↗](https://www.ti.com/lit/ds/symlink/tsu6721.pdf#page=3)
+
+## 심화로 이어 읽기
+
+[MUIC · 감지에서 경로 해제까지](../../deep/muic/)
