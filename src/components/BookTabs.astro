@@ -1,0 +1,26 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.replace(/\/$/, '');
+const codebook = path === base + '/codebook' || path.startsWith(base + '/codebook/');
+---
+<nav class="book-tabs" aria-label="책 선택">
+  <a href={base + '/'} aria-current={!codebook ? 'true' : undefined}><span aria-hidden="true">▦</span> IFPMIC 핸드북</a>
+  <a href={base + '/codebook/'} aria-current={codebook ? 'true' : undefined}>IFPMIC 코드북</a>
+</nav>
+
+<style>
+  .book-tabs { display: flex; align-items: center; gap: .85rem; }
+  .book-tabs a {
+    display: inline-flex; align-items: center; gap: .35rem;
+    min-height: 2.5rem; white-space: nowrap; font: 650 1rem/1.2 system-ui, sans-serif;
+    color: var(--sl-color-gray-2, #51655c); text-decoration: none;
+    border-block-end: 3px solid transparent;
+  }
+  .book-tabs a[aria-current] { color: var(--sl-color-white, #162e30); border-color: var(--sl-color-text-accent, #247a61); }
+  .book-tabs a:hover { color: var(--sl-color-text-accent, #247a61); }
+  .book-tabs span { font-size: 1.4em; color: var(--sl-color-text-accent, #247a61); }
+  @media (max-width: 30rem) {
+    .book-tabs { gap: .6rem; }
+    .book-tabs a { font-size: .82rem; }
+  }
+</style>
