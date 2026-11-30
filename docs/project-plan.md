@@ -229,7 +229,7 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 
 ### Linux·Android 심화 첫 장 — FG의 SOC와 battery가 보고하는 SOC
 
-첫 장은 S2MF301을 사용하는 a56x에서 시작한다. 독자의 목표는 `/sys/class/power_supply/battery/capacity`에서 출발해 값을 반환한 함수, 저장값을 갱신하는 경로, FG에서 단위가 바뀌는 줄을 스스로 찾는 것이다. 분석의 기준은 `exynos/device/mx/mx8855/`이며, `exynos/device/erd/erd8855/`는 8855 AP 개발 보드와의 차이를 설명할 때 참고한다.
+첫 장은 S2MF301을 사용하는 a56x에서 시작한다. 이 코드북에서 A556이라고 부르는 분석 대상은 업로드한 MX 소스의 `a56x` 보드를 가리킨다. 독자의 목표는 `/sys/class/power_supply/battery/capacity`에서 출발해 값을 반환한 함수, 저장값을 갱신하는 경로, FG에서 단위가 바뀌는 줄을 스스로 찾는 것이다. 분석의 기준은 `exynos/device/mx/mx8855/`이며, `exynos/device/erd/erd8855/`는 8855 AP 개발 보드와의 차이를 설명할 때 참고한다.
 
 **소스를 직접 확인하는 방법.** [Samsung Open Source](https://opensource.samsung.com/main)에서 `A556B`를 검색한다. 아래 버전이 함께 표시된 배포 항목에서 SM-A556B의 `SM-A556B_17_Opensource.zip`을 내려받는다. 압축을 풀고 `Kernel.tar.gz`를 해제하면 아래 경로로 코드를 찾아갈 수 있다.
 
