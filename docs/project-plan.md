@@ -198,4 +198,5 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 3. 핵심 IP 심화 네 장을 집필한다. Charger의 입력 조절과 보호, FG의 추정 보정, MUIC의 판정과 경로 해제, PDIC의 협상 거절과 전원 복구 순으로 조건 변화와 관측 결과를 연결한다.
 4. 후속 주제는 Power Path·OTG, 직접 충전·PPS, Power Meter·ADC, IRQ·보호 순으로 확장한다. 이어 플래시 LED와 USB 보조 LDO를 각각 독립된 장으로 집필한다. 플래시 장은 밝기 설정부터 점등·타임아웃까지, LDO 장은 CHGIN에서 USB PHY까지 출력 전압이 유지되는 조건을 다룬다.
 5. Linux·Android로 넘어가기 전 하드웨어 판정을 네 장으로 보강한다. Charger에서는 입력 제한과 정상 CV를 구분해 종료·재충전을 읽고, FG에서는 VE·VR과 0%를 팩 차단 및 Charger 완료와 대조한다. MUIC는 같은 액세서리에서 자동·수동·열림 경로를, PDIC는 같은 역할에서 CC 방향과 DRP 초기 연결을 따로 그린다.
-6. Linux·Android 심화 절에서 공개 드라이버의 sysfs 읽기 경로, 상태 통지와 단위 변환을 하드웨어 관측점과 연결한다.
+6. 네 IP의 기능도에 감지점과 제어 대상을 표시한다. FG는 검출 저항과 두 감지선, Charger는 팩 NTC와 칩 온도, MUIC는 ID 저항과 ADC, PDIC는 플러그 방향에 따른 CC와 VCONN을 다룬다. 플래시 장에는 VIN 감지와 LED 전류 조절을 추가한다. Power Path 장에서는 방전 상태의 Type-C 연결 감지부터 외부 입력이 SYS에 전력을 공급하는 지점까지 이어 읽는다.
+7. Linux·Android 심화 절에서 공개 드라이버의 sysfs 읽기 경로, 상태 통지와 단위 변환을 하드웨어 관측점과 연결한다.
