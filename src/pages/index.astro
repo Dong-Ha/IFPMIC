@@ -6,7 +6,7 @@ const chapters = [
   ['muic', 'MUIC', '액세서리 감지', '커넥터 판정에서 신호 경로 선택까지'],
   ['pdic', 'PDIC', '전력 협상', 'Type-C 연결에서 공급 조건 합의까지'],
 ];
-import { readingPaths } from '../data/reading-paths.mjs';
+import { codebookChapters, readingPaths } from '../data/reading-paths.mjs';
 import '../styles/home.css';
 ---
 <!doctype html>
@@ -32,6 +32,11 @@ import '../styles/home.css';
       </section>
     ))}
   </div>
+</section>
+<section class="wave-links" aria-labelledby="codebook-title">
+  <h2 id="codebook-title">S2MF301 코드북</h2>
+  <p>a56x의 커널 소스에서 잔량을 읽고, 전류를 설정하고, USB 연결과 전력 계약을 처리하는 코드를 따라갑니다.</p>
+  <ul>{codebookChapters.map(({ slug, label }) => <li><a href={base + '/' + slug + '/'}>{label}</a></li>)}</ul>
 </section>
 <section class="wave-links" aria-labelledby="system-title"><h2 id="system-title">시스템 전력 경로</h2><ul><li><a href={base + '/system/power-path-otg/'}>Power Path·OTG · 전력을 공급하는 쪽이 바뀔 때</a></li><li><a href={base + '/system/direct-charge-pps/'}>직접 충전·PPS · 배터리 전압과 어댑터 요청</a></li><li><a href={base + '/system/power-meter-adc/'}>Power Meter·ADC · 전압이 숫자가 되기까지</a></li><li><a href={base + '/system/irq/'}>IRQ · 칩의 사건이 로그에 남기까지</a></li><li><a href={base + '/system/protection/'}>보호 회로 · 무엇을 감시하고 어느 길을 끊는가</a></li><li><a href={base + '/system/flash-led/'}>플래시 LED · 밝기와 점등 시간을 정하는 회로</a></li><li><a href={base + '/system/usb-ldo/'}>USB 보조 LDO · SAFEOUT 전압이 유지되는 조건</a></li></ul></section></main>
 <footer class="wrap">IFPMIC 핸드북</footer></body></html>

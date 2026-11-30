@@ -31,3 +31,10 @@ export const readingPaths = [
     ],
   },
 ];
+
+export const codebookChapters = [
+  { slug: 'codebook/fuel-gauge', label: 'FG · 잔량 읽기' },
+  { slug: 'codebook/charger', label: 'Charger · 전류 설정' },
+  { slug: 'codebook/muic', label: 'MUIC · PC 연결과 스위치' },
+  { slug: 'codebook/pdic', label: 'PDIC · 고정 전원 계약' },
+];
