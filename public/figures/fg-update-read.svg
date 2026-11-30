@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 205" role="img" aria-labelledby="title"><title id="title">같은 결과 A를 두 번 읽는 시간 관계</title>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8" fill="#226b60"/></marker></defs>
+<rect width="470" height="205" rx="12" fill="#f3f8f6"/>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#183f39">
+<text x="16" y="37">시간</text>
+<path d="M100 32H448" fill="none" stroke="#226b60" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="16" y="76">ADC 측정</text>
+<text x="126" y="76">● A</text>
+<text x="362" y="76">● B</text>
+<text x="16" y="115">결과 갱신</text>
+<text x="154" y="115">◆ A</text>
+<text x="391" y="115">◆ B</text>
+<path d="M175 120H405" fill="none" stroke="#226b60" stroke-width="2.5"/>
+<text x="16" y="156">호스트 읽기</text>
+<text x="207" y="156">↑ A</text>
+<text x="300" y="156">↑ A</text>
+<text x="18" y="188">두 읽기 모두 다음 갱신(B)보다 앞선다.</text>
+</g></svg>

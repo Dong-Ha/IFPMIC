@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 196" role="img" aria-labelledby="title"><title id="title">BAT 전압이 올라갈 때 바뀌는 충전전류</title>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8" fill="#226b60"/></marker></defs>
+<rect width="470" height="196" rx="12" fill="#f3f8f6"/>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#183f39">
+<text x="17" y="31">BAT에서 읽은 전압</text>
+<text x="251" y="31">배터리 가지의 전류</text>
+<path d="M15 46H452" fill="none" stroke="#226b60" stroke-width="2.5"/>
+<text x="17" y="78">VSHORT 미만</text>
+<text x="251" y="78">작은 트리클 전류</text>
+<text x="17" y="119">VSHORT ~ VBATLOWV 미만</text>
+<text x="251" y="119">설정된 예비 충전전류</text>
+<text x="17" y="160">VBATLOWV 이상 · CC 진입</text>
+<text x="251" y="160">고속 충전 목표 전류</text>
+</g></svg>

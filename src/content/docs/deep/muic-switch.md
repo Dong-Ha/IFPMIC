@@ -18,3 +18,11 @@ sidebar:
 TSU6721의 Control 레지스터로 수동 선택을 사용하면 Manual S/W 1의 DP Switching과 DM Switching 필드에서 두 선의 목적지를 각각 지정할 수 있다. USB 쌍을 선택하면 자동 상태와 같은 길이 된다. UART 쌍을 선택하면 DP는 RxD로, DM은 TxD로 이어진다. 여기서 바뀐 것은 칩 안 스위치의 접속이다. 바깥의 USB 기기가 그 순간 UART 장치로 바뀌거나 통신이 성립했다는 뜻은 아니다. [TSU6721 Control, 23쪽](https://www.ti.com/lit/ds/symlink/tsu6721.pdf#page=23) · [Manual S/W 1, 29쪽](https://www.ti.com/lit/ds/symlink/tsu6721.pdf#page=29)
 
 두 신호선 필드에서 모두 Open을 선택하면 케이블이 꽂혀 있어도 DP와 DM은 내부 데이터 단자에서 분리된다. VBUS 연결은 같은 레지스터 안에서도 별도 필드다. 따라서 **DP/DM 열림**, **VBUS 전원 경로**, **액세서리 분리 사건**은 각각 확인한다. 원문 그림에서는 커넥터 핀에서 시작해 스위치를 지나 실제 목적지까지 이어지는지 보면 된다.
+
+## 연결된 스위치에도 왜 저항이 있을까
+
+USB 경로를 선택하면 커넥터의 DP와 DM은 칩 안의 스위치를 하나씩 통과한다. 켜진 스위치에도 작은 저항이 남는다. 이를 **온저항(ON-state resistance, R_ON)**이라고 한다. 신호선에 전류가 흐르면 이 저항 때문에 스위치의 양 끝에 작은 전압차가 생긴다.
+
+![DP와 DP_HT 사이에 켜진 스위치 하나가 있고 DM과 DM_HT 사이에도 하나가 있다. 온저항은 각 경로의 양 끝에서 읽는다.](/IFPMIC/figures/muic-ron.svg)
+
+TSU6721 특성표에서 USB 경로의 온저항을 찾으려면 그림의 위쪽 선을 따라 **DP와 DP_HT**를 짝지어 읽는다. 아래쪽 선의 단자 쌍은 **DM과 DM_HT**다. 원문의 USB·UART 스위치 특성표에서 이 두 쌍에 해당하는 r_ON 행은 배터리 전압 3.0 V, 시험 전류 −20 mA, 입력전압 0~3.6 V 조건에서 대표값 6 Ω, 최댓값 11 Ω을 제시한다. 이 값은 각 신호선에서 켜진 스위치 하나의 특성이다. 두 선 사이의 저항이나 케이블 전체의 저항으로 읽으면 측정 위치가 달라진다. [TSU6721 데이터시트 · USB & UART Switch Electrical Characteristics](https://www.ti.com/lit/ds/symlink/tsu6721.pdf)

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 215" role="img" aria-labelledby="title"><title id="title">공급 스위치를 연 뒤의 커넥터 쪽 VBUS</title>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8" fill="#226b60"/></marker></defs>
+<rect width="470" height="215" rx="12" fill="#f3f8f6"/>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#183f39">
+<text x="17" y="35">전원</text>
+<text x="155" y="35">열린 공급 스위치</text>
+<text x="348" y="35">포트 VBUS</text>
+<path d="M35 57H185 M185 57l30 -15 M224 57H397" fill="none" stroke="#226b60" stroke-width="2.5"/>
+<circle cx="358" cy="57" r="4" fill="#226b60"/>
+<path d="M358 57V100H224" fill="none" stroke="#226b60" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="75" y="107">VBUS_SENSE</text>
+<text x="73" y="132">포트 전압 감시</text>
+<path d="M382 57V151H224" fill="none" stroke="#226b60" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="40" y="159">외부 방전 저항·스위치</text>
+<path d="M120 167v15" fill="none" stroke="#226b60" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="101" y="205">접지</text>
+<text x="282" y="181">방전 전류 경로</text>
+</g></svg>
