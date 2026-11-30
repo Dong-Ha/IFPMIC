@@ -10,6 +10,19 @@
 
 각 그림은 라벨과 설명을 함께 제공한다. 단계 전환을 채택한 그림에서는 이전·다음 버튼과 방향키로 동작 단계를 오갈 수 있고, 필요한 장에서는 조건을 바꾸며 강조된 블록과 전력·신호 경로의 변화를 볼 수 있다. 본문만 차례로 읽어도 전체 동작을 따라갈 수 있도록 기본 상태에 설명을 표시한다.
 
+## 신입사원에게 권하는 읽기 순서
+
+기능 지도 → Charger → FG → MUIC → PDIC까지가 공통 입문이다. 이후에는 관심 있는 IP에서 시작한다. 홈과 사이드바는 아래 순서로 심화 장을 묶고, 관련 파형은 같은 IP 아래에 둔다.
+
+| IP | 입문 뒤에 읽을 하드웨어 동작 | 함께 볼 파형 |
+|---|---|---|
+| Charger | 벅 스위칭과 입력 제한·보호 → 초기 충전·종료·재충전 | CC·CV |
+| FG | 전류 측정·결과 갱신과 잔량 추정 → 부하에서의 0%와 회복 | 전류와 누적 전하량 |
+| MUIC | ID·충전 포트 판정 → 신호 스위치 선택과 온저항 | 본문의 정적 경로도 |
+| PDIC | 방향·전력 역할·VCONN → 계약 변경·Hard Reset·VBUS 방전 | 계약 메시지와 VBUS |
+
+IP 사이의 전력 흐름을 볼 때는 시스템 편을 연결한다. 방전된 단말의 연결 절은 SYS 공급까지, 저전압 배터리의 초기 충전은 Charger의 BAT 경로에서 다룬다.
+
 ## 핵심 IP 네 장의 구성
 
 단말 내 IFPMIC 위치와 역할 소개 다음에는 Charger, FG, MUIC, PDIC 순으로 읽는다. 각 장은 해당 IP의 역할을 한 문장으로 소개한 뒤 기초 용어와 핀의 위치, 내부 동작, 상태 변화를 설명한다.
@@ -36,7 +49,7 @@
 
 ## 핵심 네 IP 심화 · 조건이 바뀌면 무엇이 달라지는가
 
-입문에서 읽은 블록도와 이미 배포한 파형을 출발점으로 삼는다. 다음 집필 단위는 Charger → FG → MUIC → PDIC의 심화 네 장이다. 각 장은 평소 상태를 한 장면으로 되짚고, 조건 하나가 달라졌을 때 어느 블록이 무엇을 감지하며 출력이 어떻게 달라지는지 따라간다. 마지막에는 제조사 자료에서 그 상태의 유지·해제 또는 다음 판정을 읽는다.
+각 IP의 심화는 해당 입문의 블록도에서 시작한다. 아래 표는 처음 집필한 심화 네 장의 설계다. 각 장은 평소 상태를 한 장면으로 되짚고, 조건 하나가 달라졌을 때 어느 블록이 무엇을 감지하며 출력이 어떻게 달라지는지 따라간다. 마지막에는 제조사 자료에서 그 상태의 유지·해제 또는 다음 판정을 읽는다.
 
 | 장 | 먼저 이해할 변화 | 한 단계 더 깊이 읽을 동작 | 그림과 원문에서 확인할 끝점 |
 |---|---|---|---|
@@ -117,7 +130,7 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 
 | 교재 장 | 공개 원문과 기존 소스 ID | 집필에 사용할 부분 |
 |---|---|---|
-| Charger | S33 [TI BQ25890/2](https://www.ti.com/lit/ds/symlink/bq25890.pdf) · S47 [TI SLUAAC9 · Understanding Power Module Operating Limits](https://www.ti.com/lit/pdf/sluaac9) | BQ25890의 기능 블록도에서 입력·SYS·배터리 위치를 잡고 IINLIM, ICHG, VREG로 상한·목표를 설명한다. SLUAAC9 §2 그림 2-1은 후속 파형 편의 벅 스위칭 설명에 사용한다. |
+| Charger | S33 [TI BQ25890/2](https://www.ti.com/lit/ds/symlink/bq25890.pdf) · S47 [TI SLUAAC9 · Understanding Power Module Operating Limits](https://www.ti.com/lit/pdf/sluaac9) | BQ25890의 기능 블록도에서 입력·SYS·배터리 위치를 잡고 IINLIM, ICHG, VREG로 상한·목표를 설명한다. Charger HW 심화에서는 BQ25890의 Q2·Q3·SW·SYS와 SLUAAC9 §2 그림 2-1의 인덕터 전류를 대조한다. |
 | Fuel Gauge | S53 [ADI/Maxim MAX17260 데이터시트](https://www.analog.com/media/en/technical-documentation/data-sheets/max17260.pdf) · S37 [TI SLUA450 · Impedance Track](https://www.ti.com/lit/an/slua450/slua450.pdf) | 센스 저항의 위치부터 전류 측정과 잔량 추정을 연결한다. ModelGauge와 Impedance Track의 설명에는 해당 제조사와 제품군을 표시한다. |
 | MUIC·BC1.2 | S39 [TI TSU6721](https://www.ti.com/lit/ds/symlink/tsu6721.pdf) · S49 [TI SLVA665 · TSU6721 Accessory and Charger Detection Flow](https://www.ti.com/lit/an/slva665/slva665.pdf) | TSU6721의 ID 감지와 신호 스위치를 읽고 SLVA665 §2 그림 4에서 D+/D− 검출 순서를 가져온다. |
 | PDIC · Type-C·USB PD | S42 [MAX77958 PD 컨트롤러](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77958.pdf) · S41 [TI TUSB320](https://www.ti.com/lit/ds/symlink/tusb320.pdf) · S50 [ST AN5164 · STEVAL-USBPD45C 전원 어댑터](https://www.st.com/resource/en/application_note/an5164-stevalusbpd45c-45-w-usb-typec-power-delivery-adapter-stmicroelectronics.pdf) | TUSB320은 CC 핀과 플러그 방향, 후속 파형 편에서 AN5164 그림 25는 실제 PD 메시지의 시간 순서를 설명하는 데 쓴다. |
@@ -126,6 +139,16 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 | Power Meter·ADC·IRQ | S34 [ADI LTC4162-L](https://www.analog.com/media/en/technical-documentation/data-sheets/ltc4162-l.pdf) · V18 [채널 선택과 결과 변환](https://github.com/kevios12/android_kernel_samsung_a556b/blob/cb5524e4f3acf18c9bdc144a738cc4c98112ae82/drivers/battery/charger/s2mf301_charger/s2mf301_pmeter.c#L136-L215) · V19 [IVR·ICR 상태 마스크](https://github.com/kevios12/android_kernel_samsung_a556b/blob/cb5524e4f3acf18c9bdc144a738cc4c98112ae82/drivers/battery/charger/s2mf301_charger/s2mf301_charger.h#L180-L187) | LTC4162-L 계측 채널에서 측정 지점을 잡고, S2MF301 공개 코드로 채널 선택·값 변환과 인터럽트 처리 시점을 설명한다. |
 | 보호 회로 | S46 [TI TPD6S300A](https://www.ti.com/lit/ds/symlink/tpd6s300a.pdf) · S58 [TI BQ297xx 단일 셀 팩 보호 IC 데이터시트](https://www.ti.com/lit/ds/symlink/bq2970.pdf) | 커넥터 CC/SBU 보호 위치와 배터리 팩의 차단 FET 위치를 각각 그린다. BQ297xx 그림 9-6에서 감지와 출력 전환 시점을 읽는다. |
 | 플래시 LED | S54 [TI LM3644 데이터시트](https://www.ti.com/lit/ds/symlink/lm3644.pdf) | Flash/Torch 모드의 전류 파형과 점등 시간을 설명한다. |
+
+### 추가한 HW 절에서 원문으로 찾아가기
+
+| 교재 절 | 원문에서 확인할 위치 |
+|---|---|
+| [Charger · 벅 스위칭](../src/content/docs/deep/charger.md#벅-스위칭--sw에서-sys까지) | S33의 [기능블록도](https://www.ti.com/lit/ds/symlink/bq25890.pdf#page=18)에서 SW 양쪽의 Q2·Q3와 외부 인덕터를 찾고, S47의 [그림 2-1](https://www.ti.com/lit/pdf/sluaac9)에서 두 구간을 대조한다. |
+| [Charger · 초기 충전](../src/content/docs/deep/charge-completion.md) | S33의 [Battery Charging Profile](https://www.ti.com/lit/ds/symlink/bq25890.pdf)에서 BAT 전압 구간과 예비 충전전류를 읽는다. |
+| [FG · 측정과 결과 갱신](../src/content/docs/deep/fuel-gauge.md#fg-값을-두-번-읽으면-두-번-측정한-걸까) | ADI MAX17260 FAQ의 [ADC 측정 주기](https://ez.analog.com/power/battery-management-system/a/documents/do7110/max17260-sampling-rate)와 [Hibernate 중 레지스터 갱신](https://ez.analog.com/power/battery-management-system/a/documents/do7111/can-the-max17260-registers-be-read-while-in-hibernate-mode)을 대조한다. |
+| [MUIC · 온저항](../src/content/docs/deep/muic-switch.md#연결된-스위치에도-왜-저항이-있을까) | S39 [TSU6721](https://www.ti.com/lit/ds/symlink/tsu6721.pdf)의 USB & UART Switch Electrical Characteristics 표에서 USB 단자 쌍과 시험 조건을 확인한다. |
+| [PDIC · VBUS 방전](../src/content/docs/deep/pdic.md#공급을-끊은-뒤-vbus에-남은-전하는-어디로-갈까) | [STUSB4710 §2.3, §3.6](https://www.st.com/resource/en/datasheet/stusb4710.pdf)에서 공급 제어, 외부 방전 제어, 포트 전압 감시 핀을 구분한다. |
 
 심화 절에서는 S04 [Linux v6.12 power_supply class](https://docs.kernel.org/6.12/power/power_supply_class.html)로 속성과 단위를 확인하고, S20 [AOSP Health](https://source.android.com/docs/core/perf/health)로 Android 관측 경로를 연결한다. 직접 충전의 보드 배치는 S30 [NU2111A V1.0, 1쪽 그림 1](https://www.nuvoltatech.com.cn/uploads/92567801_1755850958.pdf)을 참고한다.
 
@@ -191,7 +214,9 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 | 2. 첫 웹 배포 검토 | 검토한 원고를 담은 정적 읽기 화면 | 조작 없이도 각 장의 입력부터 끝점까지 읽히는지, 원문 대응 링크가 열리는지, 좁은 화면에서도 라벨과 범례가 읽히는지 확인한다. 네 장의 정적 자료가 이 기준을 충족하면 첫 배포가 가능하다. |
 | 3. 선택 확장 검토 | 이해를 돕는 경로 강조나 상태 선택, 필요할 때 음성 해설 | 정지 그림을 번갈아 보는 부담이 큰 장부터 채택한다. MUIC에서 상태를 선택했을 때 감지 경로·선택 경로·캡션이 함께 바뀌는지 검토한다. 실제로 넣은 조작만 키보드·모바일에서 확인한다. 계산 모델 검증은 계산을 도입하는 후속 단계에서 수행한다. |
 
-## 집필·배포 순서
+## 집필·배포 기록과 후속 계획
+
+1~7은 집필한 순서다. 이후 보강한 벅 스위칭은 기존 Charger 심화에 포함했다. 8은 후속 집필 주제다.
 
 1. 단말 내 IFPMIC 위치와 역할 소개 다음에 **Charger → FG → MUIC → PDIC** 순으로 핵심 네 장을 집필한다. 장마다 기초 용어, 동작 설명, 주석 그림, 원문 근거를 갖춰 첫 교재로 공개한다.
 2. 다음 단계에서 같은 블록도에 관측 위치를 표시하고 Charger의 CC·CV 곡선, FG 전류와 누적 전하량 그래프, PD 메시지와 VBUS 파형을 읽는 방법을 다룬다.
