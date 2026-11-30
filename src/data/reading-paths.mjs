@@ -1,0 +1,33 @@
+export const readingPaths = [
+  {
+    label: 'Charger',
+    items: [
+      { slug: 'deep/charger', label: '벅 스위칭·입력 조절·보호' },
+      { slug: 'deep/charge-completion', label: '초기 충전부터 종료와 재충전까지' },
+      { slug: 'waves/charger', label: '파형 읽기 · CC와 CV' },
+    ],
+  },
+  {
+    label: 'Fuel Gauge',
+    items: [
+      { slug: 'deep/fuel-gauge', label: '전류 측정·결과 갱신·잔량 추정' },
+      { slug: 'deep/gauge-empty', label: '부하에서 읽는 0%와 회복 전압' },
+      { slug: 'waves/fuel-gauge', label: '파형 읽기 · 전류와 누적 전하량' },
+    ],
+  },
+  {
+    label: 'MUIC',
+    items: [
+      { slug: 'deep/muic', label: '액세서리 감지와 포트 판정' },
+      { slug: 'deep/muic-switch', label: '스위치 경로와 온저항' },
+    ],
+  },
+  {
+    label: 'PDIC',
+    items: [
+      { slug: 'deep/typec-attach', label: '연결 방향·전력 역할·VCONN' },
+      { slug: 'deep/pdic', label: '요청 거절·전원 복구·VBUS 방전' },
+      { slug: 'waves/pdic', label: '파형 읽기 · 계약 메시지와 VBUS' },
+    ],
+  },
+];

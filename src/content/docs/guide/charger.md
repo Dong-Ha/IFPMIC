@@ -40,8 +40,8 @@ VBUS는 단말로 전력이 들어오는 전원선이다. 이 교재는 충전 �
 
 [BQ25890/2 §9.1 · 18쪽 열기 ↗](https://www.ti.com/lit/ds/symlink/bq25890.pdf#page=18)
 
-## 파형으로 이어 읽기
-
-[Charger · CC와 CV 파형](../../waves/charger/)
+## 입문 후 이어 읽기
 
 [Charger 심화 · 입력 조절과 과전압 보호](../../deep/charger/)
+
+시간에 따른 변화는 [Charger · CC와 CV 파형](../../waves/charger/)에서 읽을 수 있다.

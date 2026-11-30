@@ -39,8 +39,10 @@ Source가 제공 가능한 전압·전류 조건을 알리면 Sink가 원하는 
 
 [MAX77958 Simplified Block Diagram · 2쪽 열기 ↗](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77958.pdf#page=2)
 
-## 파형으로 이어 읽기
+## 입문 후 이어 읽기
 
-[PDIC · 계약 메시지와 VBUS](../../waves/pdic/)
+[PDIC 심화 · 연결 방향과 전력 역할](../../deep/typec-attach/)
 
 [PDIC 심화 · 요청 거절과 전원 복구](../../deep/pdic/)
+
+시간에 따른 변화는 [PDIC · 계약 메시지와 VBUS](../../waves/pdic/)에서 읽을 수 있다.

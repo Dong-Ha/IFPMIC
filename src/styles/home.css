@@ -31,3 +31,7 @@ footer { margin-top:48px; padding-block:20px; color:#51655c;font-size:.84rem }
 .wave-links p { color: #405651; }
 .wave-links ul { display:flex; gap:.75rem 2rem; flex-wrap:wrap; list-style:none; padding:0; }
 .wave-links a { display:inline-block; padding:.5rem 0; color:#1d5144; text-decoration:underline; text-underline-offset:.25em; }
+
+.reading-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem 2rem; }
+.reading-paths section { border-top: 1px solid #bdccc4; }
+.reading-paths ul { display: block; margin: 0; }

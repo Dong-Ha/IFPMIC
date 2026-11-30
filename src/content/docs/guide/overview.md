@@ -23,3 +23,7 @@ IFPMIC(Interface Power Management IC)는 단말의 외부 커넥터와 배터리
 ## 공개 제품군 자료
 
 [Silicon Mitus Interface PMIC 제품군](https://www.siliconmitus.com/main/products/list.asp?seq=26)의 기능표에서는 부품별 통합 항목을 비교할 수 있다. [MAX77818 데이터시트](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77818.pdf)는 한 부품에 충전기와 연료게이지가 함께 있는 구성을 보여 준다. 이후 장의 단일 기능 IC는 해당 기능의 원문 그림을 읽는 데 사용한다.
+
+## 신입사원 권장 순서
+
+[Charger](../charger/) → [FG](../fuel-gauge/) → [MUIC](../muic/) → [PDIC](../pdic/) 순서로 네 기능블록도의 입출력을 익힌다. 그다음에는 [IP별 하드웨어 심화 목차](/IFPMIC/#deep-title)에서 관심 있는 IP를 고른다. 각 IP의 파형 편은 시간에 따른 변화를 더 보고 싶을 때 읽는다.

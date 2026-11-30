@@ -39,8 +39,8 @@ MAX17260의 ModelGauge m5는 전류 누적 경로와 전압 기반 추정을 결
 
 [MAX17260 그림 2 · 19쪽 열기 ↗](https://www.analog.com/media/en/technical-documentation/data-sheets/max17260.pdf#page=19)
 
-## 파형으로 이어 읽기
-
-[FG · 전류와 누적 전하량](../../waves/fuel-gauge/)
+## 입문 후 이어 읽기
 
 [FG 심화 · 부하 변화와 잔량 추정](../../deep/fuel-gauge/)
+
+시간에 따른 변화는 [FG · 전류와 누적 전하량](../../waves/fuel-gauge/)에서 읽을 수 있다.

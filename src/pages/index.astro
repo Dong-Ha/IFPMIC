@@ -6,6 +6,7 @@ const chapters = [
   ['muic', 'MUIC', '액세서리 감지', '커넥터 판정에서 신호 경로 선택까지'],
   ['pdic', 'PDIC', '전력 협상', 'Type-C 연결에서 공급 조건 합의까지'],
 ];
+import { readingPaths } from '../data/reading-paths.mjs';
 import '../styles/home.css';
 ---
 <!doctype html>
@@ -19,8 +20,18 @@ import '../styles/home.css';
 <g fill="none" stroke="#9bddb9" stroke-width="2" marker-end="url(#arrow)"><path d="M35 64H139"/><path d="M259 64H335"/><path stroke-dasharray="5 4" d="M358 80v47H262"/><path stroke-dasharray="5 4" d="M68 159v41h38"/><path stroke-dasharray="5 4" d="M366 159v41h-49"/></g>
 <g fill="#163d3e" stroke="#84b7a4"><rect x="140" y="43" width="118" height="42" rx="5"/><rect x="141" y="108" width="118" height="38" rx="5"/><rect x="107" y="181" width="85" height="38" rx="5"/><rect x="228" y="181" width="85" height="38" rx="5"/><rect x="337" y="52" width="39" height="23" rx="3"/><path d="M377 59h4v9h-4"/><circle cx="32" cy="64" r="4"/></g>
 <g fill="#e3f4e9" font-size="16" text-anchor="middle" font-family="system-ui,sans-serif"><text x="199" y="70">Charger</text><text x="200" y="133">Fuel Gauge</text><text x="149" y="206">MUIC</text><text x="270" y="206">PDIC</text></g><g fill="#b0d8cb" font-size="13" font-family="sans-serif"><text x="23" y="46">전력 입력</text><text x="330" y="42">배터리</text><text x="274" y="117">상태 측정</text><text x="29" y="152">액세서리 핀</text><text x="335" y="152">CC 핀</text></g></svg><div class="legend"><span>━ 전력</span><span>┄ 감지·정보</span></div></figure></section>
-<section id="chapters"><h2>핵심 IP 목차</h2><div class="chapter-list">{chapters.map(([slug, name, ko, desc],i)=><a class="chapter" href={base+'/guide/'+slug+'/'}><span class="index">0{i+1}</span><div><h3>{name} <small>{ko}</small></h3><p>{desc}</p></div><span class="next" aria-hidden="true">→</span></a>)}</div></section>
-<section class="wave-links" aria-labelledby="waves-title"><h2 id="waves-title">파형 읽기</h2><p>블록도의 관측 위치에서 전압·전류와 메시지의 시간 변화를 읽습니다.</p><ul><li><a href={base + '/waves/charger/'}>Charger · CC와 CV 파형</a></li><li><a href={base + '/waves/fuel-gauge/'}>FG · 전류와 누적 전하량</a></li><li><a href={base + '/waves/pdic/'}>PDIC · 계약 메시지와 VBUS</a></li></ul></section>
-<section class="wave-links" aria-labelledby="deep-title"><h2 id="deep-title">핵심 IP 심화</h2><ul><li><a href={base + '/deep/charger/'}>Charger · 입력 조절과 과전압 보호</a></li><li><a href={base + '/deep/fuel-gauge/'}>FG · 부하 변화와 잔량 추정</a></li><li><a href={base + '/deep/muic/'}>MUIC · 감지에서 경로 해제까지</a></li><li><a href={base + '/deep/pdic/'}>PDIC · 요청 거절과 전원 복구</a></li><li><a href={base + '/deep/charge-completion/'}>Charger · 충전 종료와 재충전</a></li><li><a href={base + '/deep/gauge-empty/'}>FG · 부하에서 읽는 0%와 회복 전압</a></li><li><a href={base + '/deep/muic-switch/'}>MUIC · 자동 선택과 수동 신호 경로</a></li><li><a href={base + '/deep/typec-attach/'}>PDIC · 첫 메시지 전의 방향과 역할</a></li></ul></section>
+<section id="chapters"><h2>공통 입문</h2><p>기능 지도를 본 뒤 아래 네 장을 순서대로 읽습니다.</p><div class="chapter-list">{chapters.map(([slug, name, ko, desc],i)=><a class="chapter" href={base+'/guide/'+slug+'/'}><span class="index">0{i+1}</span><div><h3>{name} <small>{ko}</small></h3><p>{desc}</p></div><span class="next" aria-hidden="true">→</span></a>)}</div></section>
+<section class="wave-links" aria-labelledby="deep-title">
+  <h2 id="deep-title">IP별 하드웨어 심화</h2>
+  <p>입문을 마치면 관심 있는 IP를 고르세요. 시간에 따른 변화를 보고 싶을 때는 해당 IP의 파형 편을 함께 읽으세요.</p>
+  <div class="reading-paths">
+    {readingPaths.map(({ label, items }) => (
+      <section>
+        <h3>{label}</h3>
+        <ul>{items.map(({ slug, label }) => <li><a href={base + '/' + slug + '/'}>{label}</a></li>)}</ul>
+      </section>
+    ))}
+  </div>
+</section>
 <section class="wave-links" aria-labelledby="system-title"><h2 id="system-title">시스템 전력 경로</h2><ul><li><a href={base + '/system/power-path-otg/'}>Power Path·OTG · 전력을 공급하는 쪽이 바뀔 때</a></li><li><a href={base + '/system/direct-charge-pps/'}>직접 충전·PPS · 배터리 전압과 어댑터 요청</a></li><li><a href={base + '/system/power-meter-adc/'}>Power Meter·ADC · 전압이 숫자가 되기까지</a></li><li><a href={base + '/system/irq/'}>IRQ · 칩의 사건이 로그에 남기까지</a></li><li><a href={base + '/system/protection/'}>보호 회로 · 무엇을 감시하고 어느 길을 끊는가</a></li><li><a href={base + '/system/flash-led/'}>플래시 LED · 밝기와 점등 시간을 정하는 회로</a></li><li><a href={base + '/system/usb-ldo/'}>USB 보조 LDO · SAFEOUT 전압이 유지되는 조건</a></li></ul></section></main>
 <footer class="wrap">IFPMIC 핸드북</footer></body></html>
