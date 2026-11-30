@@ -44,4 +44,4 @@ VBUS는 단말로 전력이 들어오는 전원선이다. 이 교재는 충전 �
 
 [Charger 심화 · 입력 조절과 과전압 보호](../../deep/charger/)
 
-시간에 따른 변화는 [Charger · CC와 CV 파형](../../waves/charger/)에서 읽을 수 있다.
+충전전류가 줄기 시작하는 시점은 [CC와 CV 파형](../../waves/charger/)에서 확인할 수 있다.

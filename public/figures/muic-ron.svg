@@ -6,11 +6,11 @@
 <text x="178" y="30">켜진 스위치</text>
 <text x="342" y="30">USB 쪽 단자</text>
 <text x="23" y="78">DP</text>
-<text x="201" y="78">R_ON</text>
+<text x="196" y="62">R_ON</text>
 <text x="347" y="78">DP_HT</text>
-<path d="M61 72H182l4 -5 6 10 5 -5 M255 72H335" fill="none" stroke="#226b60" stroke-width="2.5"/>
+<path d="M61 72H190l5 -5 10 10 10 -10 10 10 10 -10 5 5H335" fill="none" stroke="#226b60" stroke-width="2.5"/>
 <text x="23" y="125">DM</text>
-<text x="201" y="125">R_ON</text>
+<text x="196" y="109">R_ON</text>
 <text x="347" y="125">DM_HT</text>
-<path d="M61 119H182l4 -5 6 10 5 -5 M255 119H335" fill="none" stroke="#226b60" stroke-width="2.5"/>
+<path d="M61 119H190l5 -5 10 10 10 -10 10 10 10 -10 5 5H335" fill="none" stroke="#226b60" stroke-width="2.5"/>
 </g></svg>
