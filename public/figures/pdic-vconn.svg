@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 205" role="img" aria-labelledby="title">
+  <title id="title">공급 포트의 핀에서 목적지까지</title>
+  <rect width="480" height="205" rx="10" fill="#f7faf9"/>
+  <g font-family="sans-serif" font-size="18" fill="#214c43" text-anchor="middle">
+    <g font-weight="bold">
+      <text x="70" y="36">한 방향</text><text x="196" y="36">뒤집은 방향</text><text x="365" y="36">선의 목적지</text>
+    </g>
+    <path d="M16 49H464 M16 98H464 M16 148H464" stroke="#b5cbc5"/>
+    <text x="70" y="81">CC1</text><text x="196" y="81">CC2</text><text x="365" y="81">상대 포트 · CC 통신</text>
+    <text x="70" y="131">CC2</text><text x="196" y="131">CC1</text><text x="365" y="131">케이블 칩 · VCONN</text>
+    <text x="70" y="181">VBUS</text><text x="196" y="181">VBUS</text><text x="365" y="181">상대 기기 · 전원</text>
+  </g>
+</svg>

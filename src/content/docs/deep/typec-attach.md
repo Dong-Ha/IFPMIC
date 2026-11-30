@@ -19,6 +19,14 @@ sidebar:
 
 양쪽 전력 역할을 지원하는 포트를 **DRP(Dual-Role Power)**라고 한다. 미연결 상태의 DRP는 Rp를 제시하는 구간과 Rd를 제시하는 구간을 번갈아 갖는다. 고정 Source에 연결하면 DRP가 Rd를 제시한 구간에 상대 Rp가 감지된다. 반대로 고정 Sink에 연결하면 DRP가 Rp를 제시한 구간에 상대 Rd가 감지된다. 칩은 연결 대기 상태에서 필요한 조건이 안정적으로 유지되는지 확인한 뒤 Attached.SNK 또는 Attached.SRC로 들어간다. 이 교대 동작은 케이블을 꽂기 전 역할 탐색에 해당한다. [TUSB320 표 7-4 · 미연결·연결 대기·연결 상태, 13쪽](https://www.ti.com/lit/ds/symlink/tusb320.pdf#page=13)
 
+## VCONN은 케이블 안의 칩에 전원을 보낸다
+
+전자 표식 칩(**E-Marker**)이 들어 있는 케이블은 자신이 지원하는 전류 용량 같은 정보를 포트에 알릴 수 있다. 이 칩도 전원이 필요하다. 아래 그림은 앞 그림과 반대편인 **초기 공급 포트의 리셉터클**에서 본 것이다. 같은 케이블을 뒤집으면 CC1과 CC2가 맡는 일이 서로 바뀐다.
+
+![공급 포트 기준 정방향은 CC1 통신과 CC2 케이블 전원, 뒤집으면 CC2 통신과 CC1 케이블 전원. 두 방향 모두 VBUS가 상대 기기에 전력을 공급한다.](/IFPMIC/figures/pdic-vconn.svg)
+
+공급 포트에서 상대 Sink의 Rd가 보이는 핀이 활성 CC다. 연결 뒤 PD 메시지는 이 선을 오간다. 다른 핀에서 케이블 쪽 종단 **Ra**를 감지하면 공급 포트는 그 핀을 통해 케이블 회로에 **VCONN**을 공급할 수 있다. 두 방향 모두 상대 기기가 전력을 받는 핀은 **VBUS**다. 그림에서 각 선의 끝을 보면 활성 CC는 상대 포트로, VCONN은 케이블 내부로, VBUS는 상대 기기의 전원 입력으로 이어진다. [ST AN5225 · CC 핀 종단과 VCONN](https://www.st.com/resource/en/application_note/an5225-usb-typec-power-delivery-using-stm32-mcus-and-mpus-stmicroelectronics.pdf)
+
 ## 여기서 PD 협상으로 넘어간다
 
 이 시점에서 읽을 수 있는 것은 활성 CC 핀, 초기 전력 역할, Type-C 연결에 따른 기본 공급 조건이다. 양쪽이 USB PD를 지원하면 이 활성 CC 경로에서 공급 조건 제시와 요청을 교환할 수 있다. 따라서 **CC2가 활성이고 단말이 Sink**라는 관측만으로 **9 V 계약이 성립했다**고 판단할 수 없다. 다음 관측점은 PD 메시지와 포트의 실제 VBUS 전압이다. [계약 메시지와 VBUS 파형](../../waves/pdic/)
