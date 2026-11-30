@@ -29,11 +29,13 @@ MAX17260은 검출 저항을 양극 쪽에 두는 구성과 음극 쪽에 두는
 
 ## FG 값을 두 번 읽으면 두 번 측정한 걸까
 
-FG 안의 ADC는 셀에서 얻은 아날로그 신호를 일정한 간격으로 측정한다. FG는 측정값을 바탕으로 계산한 결과를 레지스터에 기록한다. 호스트가 레지스터를 읽으면 그때 저장되어 있는 결과를 받는다. 아래 그림의 A와 B는 차례로 얻은 두 결과다. 가로 방향은 사건 순서를 나타내며 측정부터 갱신까지의 실제 지연 시간은 생략했다.
+FG 안의 ADC(아날로그-디지털 변환기)는 일정한 간격으로 셀의 신호를 측정한다. FG는 측정값으로 계산한 결과를 레지스터에 기록하고, 호스트는 읽기를 요청한 시점에 저장된 결과를 받는다. 그림은 두 측정부터 결과 A와 B의 갱신까지를 시간순으로 보여 준다. 가로축에는 사건의 순서만 표시했다.
 
 ![FG가 A를 갱신한 뒤 호스트가 두 번 읽는다. 두 번째 결과 B는 두 읽기가 모두 끝난 뒤에 갱신된다.](/IFPMIC/figures/fg-update-read.svg)
 
-MAX17260은 일반 동작 모드에서 약 176 ms마다, 저전력 모드인 Hibernate에서는 약 5.6초마다 ADC를 샘플링한다. 제조사가 설명하는 ModelGauge 결과 레지스터의 갱신 주기도 각 모드에서 이와 같다. 그림처럼 한 갱신 구간 안에서 호스트가 두 번 읽으면 두 읽기 모두 A를 가져온다. 반대로 다음 갱신이 끝났어도 측정 조건이 비슷하면 숫자는 같을 수 있다. 같은 숫자가 연속으로 보일 때는 읽기 간격과 칩의 동작 모드를 함께 살펴야 한다. [MAX17260 ADC 측정 주기](https://ez.analog.com/power/battery-management-system/a/documents/do7110/max17260-sampling-rate) · [Hibernate에서의 결과 갱신](https://ez.analog.com/power/battery-management-system/a/documents/do7111/can-the-max17260-registers-be-read-while-in-hibernate-mode)
+MAX17260의 ADC 측정 주기는 일반 동작 모드에서 약 176 ms, 저전력 모드(Hibernate)에서 약 5.6초다. 각 모드에서 ModelGauge 결과 레지스터도 같은 주기로 갱신된다.
+
+그림에서 호스트는 A가 저장된 뒤, B가 저장되기 전에 두 번 읽으므로 두 번 모두 A를 받는다. 다음 갱신 이후에 다시 읽어도 새 측정값이 이전과 같으면 숫자는 그대로다. 같은 숫자가 연속으로 보일 때는 호스트의 읽기 간격과 FG의 갱신 주기를 함께 살핀다. [MAX17260 ADC 측정 주기](https://ez.analog.com/power/battery-management-system/a/documents/do7110/max17260-sampling-rate) · [Hibernate에서의 결과 갱신](https://ez.analog.com/power/battery-management-system/a/documents/do7111/can-the-max17260-registers-be-read-while-in-hibernate-mode)
 
 ## 순간 전압에서 보고 SOC까지
 
