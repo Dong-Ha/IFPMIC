@@ -226,3 +226,30 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 6. 네 IP의 기능도에 감지점과 제어 대상을 표시한다. FG는 검출 저항과 두 감지선, Charger는 팩 NTC와 칩 온도, MUIC는 ID 저항과 ADC, PDIC는 플러그 방향에 따른 CC와 VCONN을 다룬다. 플래시 장에는 VIN 감지와 LED 전류 조절을 추가한다. Power Path 장에서는 방전 상태의 Type-C 연결 감지부터 외부 입력이 SYS에 전력을 공급하는 지점까지 이어 읽는다.
 7. 하드웨어 심화 네 절에서는 독자가 그림에서 동작의 근거를 찾도록 한다. PDIC 절에서는 공급 스위치가 열린 뒤 VBUS가 방전되는 경로와 포트 전압을 감지하는 핀을 짚는다. Charger 절에서는 BAT 전압이 오르면서 충전 단계와 전류가 어떻게 바뀌는지 읽는다. FG 절에서는 ADC 측정, 결과 갱신, 호스트 읽기 시점을 한 시간축에서 구분한다. MUIC 절에서는 선택한 USB 신호선의 두 단자를 온저항 특성표에서 찾는다. 각 그림 곁에는 해당 부품의 공개 자료를 연결한다.
 8. Linux·Android 심화 절에서 공개 드라이버의 sysfs 읽기 경로, 상태 통지와 단위 변환을 하드웨어 관측점과 연결한다.
+
+### Linux·Android 심화 첫 장 — FG의 SOC와 battery가 보고하는 SOC
+
+첫 장은 S2MF301을 사용하는 a56x에서 시작한다. 독자의 목표는 `/sys/class/power_supply/battery/capacity`에서 출발해 값을 반환한 함수, 저장값을 갱신하는 경로, FG에서 단위가 바뀌는 줄을 스스로 찾는 것이다. 분석의 기준은 `exynos/device/mx/mx8855/`이며, `exynos/device/erd/erd8855/`는 8855 AP 개발 보드와의 차이를 설명할 때 참고한다.
+
+**소스를 직접 확인하는 방법.** [Samsung Open Source](https://opensource.samsung.com/main)에서 `A556B`를 검색한다. 아래 버전이 함께 표시된 배포 항목에서 SM-A556B의 `SM-A556B_17_Opensource.zip`을 내려받는다. 압축을 풀고 `Kernel.tar.gz`를 해제하면 아래 경로로 코드를 찾아갈 수 있다.
+
+| 모델 | 버전 | 배포 파일 |
+|---|---|---|
+| SM-A556B | A556BXXUIEZJ1 | `SM-A556B_17_Opensource.zip` |
+| SM-A556E | A556EXXUIEZJ1 | `SM-A556E_17_Opensource_dts.zip` |
+| SM-A556J | SCG27KDU1EZJ1 | `SM-A556J_JPN_17_Opensource_dts.zip` |
+| SM-A556S | A556SKSUBEZJ1 | `SM-A556S_KOR_17_Opensource_dts.zip` |
+| SM-A5560 | A5560ZHUIEZJ1 | `SM-A5560_CHN_17_Opensource_dts.zip` |
+
+**소스에서 구분할 값.** ‘FG SOC’에는 FG의 RAW 요청 결과와 FG 드라이버가 일반 잔량 요청에 반환하는 정수 %가 있다. 배터리 드라이버는 일반 잔량을 요청해 `battery->capacity`에 저장한다. 이후 사용자가 `battery/capacity`를 읽으면 배터리 드라이버가 자신의 저장값과 현재 보고 조건을 보고 값을 반환한다. 따라서 본문과 그림에는 각 값의 생산자, 단위, 갱신 시점을 붙인다. 두 값이 같은 숫자로 보이는 정상 경로와, 완충 조건에서 보고값이 달라질 수 있는 경로를 함께 설명한다.
+
+아래 경로는 모두 `exynos/device/mx/mx8855/` 기준이며 줄 번호는 프로젝트에서 검토한 `Kernel.tar.gz` 기준이다. 다른 배포판에서 줄이 이동하면 같은 함수명과 property 분기로 찾는다.
+
+| 독자가 따라갈 순서 | 파일과 줄 | 확인할 동작 |
+|---|---|---|
+| 1. sysfs가 요청한 배터리 값 | `drivers/battery/common/sec_battery.c` 7460–7473행, `sec_bat_get_property()` | 기본 경로는 저장된 `battery->capacity`를 반환한다. FULL 상태에서 코드의 추가 조건을 만족하면 100을 반환한다. 이 분기를 읽을 때 FG에 새로 요청하는 호출이 있는지 확인한다. |
+| 2. 저장값의 갱신 | `drivers/battery/common/sec_battery.c` 4198행, `sec_bat_get_battery_soc_info()` 및 1969–1979행, `sec_bat_get_batt_capacity()` | 배터리 드라이버가 이름으로 지정한 FG에 일반 `POWER_SUPPLY_PROP_CAPACITY`를 요청한다. 조회에 성공하면 반환값을 저장하고, 호출 오류 시 이전 값을 유지한다. |
+| 3. 이 보드에서 요청을 받는 FG | `arch/arm64/boot/dts/samsung/a56x/a56x_eur_open_w00_r02.dtso` 4813행 | EUR open r02의 `battery,fuelgauge_name`이 `s2mf301-fuelgauge`를 지정한다. |
+| 4. FG가 요청별로 만드는 값 | `drivers/battery/fuelgauge/s2mf301_fuelgauge/s2mf301_fuelgauge.c` 1862–1877행, 1907–1914행, 1957–1962행, `s2mf301_fg_get_property()` | RAW 요청은 `s2mf301_get_rawsoc()`의 결과를 반환한다. 일반 경로에서는 0.1% 단위 값을 정수 %로 바꾸고 설정에 따라 추가 처리를 거친다. `raw_capacity`라는 필드에 어느 단계의 값이 저장되는지도 대조한다. |
+
+첫 그림에서는 FG를 읽어 배터리 저장값을 갱신하는 호출과, 나중에 sysfs 요청에 응답하는 호출을 두 시점으로 나눈다. 독자가 보고된 잔량의 출처와 단위를 위의 파일에서 다시 찾을 수 있으면 첫 장의 목표를 충족한다.
