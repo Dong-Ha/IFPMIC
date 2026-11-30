@@ -35,3 +35,12 @@ footer { margin-top:48px; padding-block:20px; color:#51655c;font-size:.84rem }
 .reading-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem 2rem; }
 .reading-paths section { border-top: 1px solid #bdccc4; }
 .reading-paths ul { display: block; margin: 0; }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.25rem; }
+.hero-actions .cta { margin-top: 0; }
+.codebook-cta { color: #1d5144; background: transparent; box-shadow: inset 0 0 0 1px #699386; }
+.codebook-cta:hover { background: #e4efe8; }
+@media (max-width: 360px) {
+  .bar { width: 94%; }
+  nav { gap: .6rem; }
+}
