@@ -241,7 +241,7 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 | SM-A556S | A556SKSUBEZJ1 | `SM-A556S_KOR_17_Opensource_dts.zip` |
 | SM-A5560 | A5560ZHUIEZJ1 | `SM-A5560_CHN_17_Opensource_dts.zip` |
 
-**소스에서 구분할 값.** ‘FG SOC’에는 FG의 RAW 요청 결과와 FG 드라이버가 일반 잔량 요청에 반환하는 정수 %가 있다. 배터리 드라이버는 일반 잔량을 요청해 `battery->capacity`에 저장한다. 이후 사용자가 `battery/capacity`를 읽으면 배터리 드라이버가 자신의 저장값과 현재 보고 조건을 보고 값을 반환한다. 따라서 본문과 그림에는 각 값의 생산자, 단위, 갱신 시점을 붙인다. 두 값이 같은 숫자로 보이는 정상 경로와, 완충 조건에서 보고값이 달라질 수 있는 경로를 함께 설명한다.
+**첫 그림에서 비교할 두 값.** `s2mf301_get_rawsoc()`의 성공 반환값은 0.01% 단위다. 함수 끝에서 `fuelgauge->info.soc`에 10000 상한을 적용해 반환한다. `battery->capacity`는 배터리 드라이버가 FG에 일반 잔량을 요청해 갱신한 정수 %다. 예를 들어 함수가 8050(80.50%)을 반환하면, 추가 보정이 없는 일반 경로에서 FG는 이를 805(0.1% 단위), 이어 80(정수 %)으로 바꾸고 배터리 드라이버는 80을 저장한다. 실제 경로에서는 설정에 따라 스케일 조정이나 이전 잔량을 이용한 처리가 개입할 수 있다. sysfs가 이후 이 저장값을 읽는 시점과 완충 조건에서 100을 보고하는 분기도 그림에 표시한다.
 
 아래 경로는 모두 `exynos/device/mx/mx8855/` 기준이며 줄 번호는 프로젝트에서 검토한 `Kernel.tar.gz` 기준이다. 다른 배포판에서 줄이 이동하면 같은 함수명과 property 분기로 찾는다.
 
@@ -250,6 +250,8 @@ HTML + JavaScript는 단일 실험에 간결하지만 장 수가 늘면 목차·
 | 1. sysfs가 요청한 배터리 값 | `drivers/battery/common/sec_battery.c` 7460–7473행, `sec_bat_get_property()` | 기본 경로는 저장된 `battery->capacity`를 반환한다. FULL 상태에서 코드의 추가 조건을 만족하면 100을 반환한다. 이 분기를 읽을 때 FG에 새로 요청하는 호출이 있는지 확인한다. |
 | 2. 저장값의 갱신 | `drivers/battery/common/sec_battery.c` 4198행, `sec_bat_get_battery_soc_info()` 및 1969–1979행, `sec_bat_get_batt_capacity()` | 배터리 드라이버가 이름으로 지정한 FG에 일반 `POWER_SUPPLY_PROP_CAPACITY`를 요청한다. 조회에 성공하면 반환값을 저장하고, 호출 오류 시 이전 값을 유지한다. |
 | 3. 이 보드에서 요청을 받는 FG | `arch/arm64/boot/dts/samsung/a56x/a56x_eur_open_w00_r02.dtso` 4813행 | EUR open r02의 `battery,fuelgauge_name`이 `s2mf301-fuelgauge`를 지정한다. |
-| 4. FG가 요청별로 만드는 값 | `drivers/battery/fuelgauge/s2mf301_fuelgauge/s2mf301_fuelgauge.c` 1862–1877행, 1907–1914행, 1957–1962행, `s2mf301_fg_get_property()` | RAW 요청은 `s2mf301_get_rawsoc()`의 결과를 반환한다. 일반 경로에서는 0.1% 단위 값을 정수 %로 바꾸고 설정에 따라 추가 처리를 거친다. `raw_capacity`라는 필드에 어느 단계의 값이 저장되는지도 대조한다. |
+| 4. FG가 요청별로 만드는 값 | `drivers/battery/fuelgauge/s2mf301_fuelgauge/s2mf301_fuelgauge.c` 1295–1297행, `s2mf301_get_rawsoc()` 및 1862–1914행, 1957–1962행, `s2mf301_fg_get_property()` | RAW 요청은 `s2mf301_get_rawsoc()`의 결과를 반환한다. 일반 경로에서는 0.1% 단위 값을 정수 %로 바꾸고 설정에 따라 추가 처리를 거친다. `raw_capacity`라는 필드에 어느 단계의 값이 저장되는지도 대조한다. |
 
 첫 그림에서는 FG를 읽어 배터리 저장값을 갱신하는 호출과, 나중에 sysfs 요청에 응답하는 호출을 두 시점으로 나눈다. 독자가 보고된 잔량의 출처와 단위를 위의 파일에서 다시 찾을 수 있으면 첫 장의 목표를 충족한다.
+
+**Android 화면의 배터리 %.** FG 장 끝에 한 단락으로 연결한다. AOSP의 기본 경로에서는 Health 계층이 설정된 `capacity` 경로에서 잔량을 읽고, `BatteryService`가 해당 레벨을 전달하면 SystemUI가 상태 표시줄에 쓸 백분율을 구한다. 이 설명의 범위는 AOSP의 표시 경로이며, a56x에서 직접 추적한 범위는 커널의 `battery/capacity`까지다. [BatteryMonitor](https://android.googlesource.com/platform/system/core/+/2055364f8331ae9d103c4b61a44edb19ebc6a094/healthd/BatteryMonitor.cpp) · [BatteryService](https://android.googlesource.com/platform/frameworks/base/+/d175b6c/services/core/java/com/android/server/BatteryService.java) · [SystemUI](https://android.googlesource.com/platform/frameworks/base/+/9da5f37f8fd18044364ff3d2791338f9709721fc/packages/SystemUI/src/com/android/systemui/statusbar/policy/BatteryControllerImpl.java)
