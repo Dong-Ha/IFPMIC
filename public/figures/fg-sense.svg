@@ -7,7 +7,7 @@
 <svg width="457pt" height="130pt"
  viewBox="0.00 0.00 456.56 129.56" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(17.28 112.28)">
-<title>셀 전류는 저항의 어느 지점에서 읽을까</title>
+<title>FG는 검출 저항으로 셀 전류를 어떻게 잴까</title>
 <polygon fill="#f7faf9" stroke="transparent" points="-17.28,17.28 -17.28,-112.28 439.28,-112.28 439.28,17.28 -17.28,17.28"/>
 <!-- a -->
 <g id="node1" class="node">

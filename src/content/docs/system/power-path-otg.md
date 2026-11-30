@@ -19,11 +19,11 @@ sidebar:
 
 ## 방전된 기기에 케이블을 꽂으면 SYS에는 어떻게 전원이 들어올까
 
-먼저 Type-C 연결을 감지하는 쪽을 본다. TI TUSB320은 배터리가 방전되어 칩 전원(VDD)이 없어도 CC 핀에 풀다운 저항 **Rd**가 나타난다. 케이블을 꽂으면 공급 포트는 자신의 Rp와 상대 Rd가 연결된 것을 감지한다. 연결을 확인한 공급 포트가 VBUS에 기본 5 V를 공급하면 단말의 충전 입력에 외부 전원이 도달한다. 이 첫 공급에는 고전압 PD 계약이 필요하지 않다. [TUSB320 데이터시트 · Dead Battery Mode](https://www.ti.com/lit/ds/symlink/tusb320.pdf)
+배터리가 방전된 단말도 Type-C 공급 포트에 연결을 알릴 수 있다. TI TUSB320에서는 칩 전원(VDD)이 꺼져 있어도 CC 핀에 풀다운 저항 **Rd**가 연결되어 있다. 케이블을 꽂으면 공급 포트의 풀업 저항 **Rp**와 단말의 Rd가 CC 선을 통해 연결된다. 공급 포트는 이때의 핀 전압으로 연결을 확인하고 VBUS에 기본 전압인 5 V를 공급한다. 여기까지는 고전압 PD 계약이 필요하지 않다. [TUSB320 데이터시트 · Dead Battery Mode](https://www.ti.com/lit/ds/symlink/tusb320.pdf)
 
-![무전원 단말의 Rd를 공급 포트가 감지하면 VBUS 전력이 Charger를 거쳐 SYS로 흐른다. 배터리는 별도 충전 가지에 연결된다.](/IFPMIC/figures/dead-battery-sys.svg)
+![공급 포트가 CC에서 단말의 Rd를 감지한다. 이후 VBUS에 공급된 전력은 충전 IC를 거쳐 SYS로 전달된다. 충전 조건이 맞으면 BAT 쪽에도 전류가 흐른다.](/IFPMIC/figures/dead-battery-sys.svg)
 
-이제 Charger 쪽에서 같은 전력 경로를 따라간다. BQ25890의 **instant-on** 구조에서는 배터리 단자 **BAT**의 전압이 낮아도 유효한 입력 전력이 충분하면 변환단이 시스템 전원 단자 **SYS**를 최소 시스템 전압으로 조절할 수 있다. 충전 조건이 맞으면 배터리 쪽에도 전류가 흐른다. 그림의 두 부품은 연결 감지와 전력 분배를 각각 보여주는 공개 사례다. 배터리 전압이 회복되는 동안에도 시스템은 외부 입력에서 SYS를 통해 전력을 받을 수 있다. [BQ25890 데이터시트 · Narrow VDC Architecture 및 Minimum System Voltage](https://www.ti.com/lit/ds/symlink/bq25890.pdf)
+그림에서 연결 감지는 TUSB320을, 전력 분배는 충전 IC인 BQ25890을 기준으로 그렸다. 이제 BQ25890의 입력에서 **SYS**로 이어지는 굵은 선을 따라가 보자. 배터리 단자 **BAT**의 전압이 낮아도 외부 입력에서 충분한 전력을 공급하면 변환단은 SYS를 설정된 최소 시스템 전압 수준으로 유지할 수 있다. 이것이 BQ25890의 **instant-on** 기능이다. 충전 조건이 맞으면 BAT 쪽으로도 전류가 흐른다. 배터리 전압이 회복되기를 기다릴 필요 없이 시스템은 SYS를 통해 외부 전력을 받는다. [BQ25890 데이터시트 · Narrow VDC Architecture 및 Minimum System Voltage](https://www.ti.com/lit/ds/symlink/bq25890.pdf)
 
 ## 입력이 부족할 때 · BAT 화살표만 뒤집힌다
 

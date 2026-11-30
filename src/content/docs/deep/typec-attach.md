@@ -21,11 +21,11 @@ sidebar:
 
 ## VCONN은 케이블 안의 칩에 전원을 보낸다
 
-전자 표식 칩(**E-Marker**)이 들어 있는 케이블은 자신이 지원하는 전류 용량 같은 정보를 포트에 알릴 수 있다. 이 칩도 전원이 필요하다. 아래 그림은 앞 그림과 반대편인 **초기 공급 포트의 리셉터클**에서 본 것이다. 같은 케이블을 뒤집으면 CC1과 CC2가 맡는 일이 서로 바뀐다.
+케이블 안의 **전자 표식 칩(E-Marker)**은 케이블이 허용하는 최대 전류 등의 정보를 포트에 알려 준다. 이 칩에 전원을 공급하는 선이 **VCONN**이다. 이번 그림은 전력을 공급하는 포트의 소켓을 기준으로 읽는다. 같은 소켓에 플러그를 뒤집어 꽂으면 CC1과 CC2의 역할이 서로 바뀐다.
 
-![공급 포트 기준 정방향은 CC1 통신과 CC2 케이블 전원, 뒤집으면 CC2 통신과 CC1 케이블 전원. 두 방향 모두 VBUS가 상대 기기에 전력을 공급한다.](/IFPMIC/figures/pdic-vconn.svg)
+![한 방향에서는 CC1이 통신을 맡고 CC2가 케이블 칩에 전원을 공급한다. 플러그를 뒤집으면 두 핀의 역할이 바뀐다. 상대 기기는 두 방향 모두 VBUS에서 전력을 받는다.](/IFPMIC/figures/pdic-vconn.svg)
 
-공급 포트에서 상대 Sink의 Rd가 보이는 핀이 활성 CC다. 연결 뒤 PD 메시지는 이 선을 오간다. 다른 핀에서 케이블 쪽 종단 **Ra**를 감지하면 공급 포트는 그 핀을 통해 케이블 회로에 **VCONN**을 공급할 수 있다. 두 방향 모두 상대 기기가 전력을 받는 핀은 **VBUS**다. 그림에서 각 선의 끝을 보면 활성 CC는 상대 포트로, VCONN은 케이블 내부로, VBUS는 상대 기기의 전원 입력으로 이어진다. [ST AN5225 · CC 핀 종단과 VCONN](https://www.st.com/resource/en/application_note/an5225-usb-typec-power-delivery-using-stm32-mcus-and-mpus-stmicroelectronics.pdf)
+공급 포트가 수전 포트(Sink)의 풀다운 저항 **Rd**를 감지한 핀이 활성 CC다. PD 통신이 시작되면 이 선으로 메시지를 주고받는다. 다른 핀에서 케이블 쪽 종단 저항 **Ra**를 감지하면 공급 포트는 그 핀을 통해 케이블 칩에 전원을 공급할 수 있다. 플러그 방향이 바뀌어도 상대 기기에 전력을 공급하는 핀은 **VBUS**다. [ST AN5225 · CC 핀 종단과 VCONN](https://www.st.com/resource/en/application_note/an5225-usb-typec-power-delivery-using-stm32-mcus-and-mpus-stmicroelectronics.pdf)
 
 ## 여기서 PD 협상으로 넘어간다
 
