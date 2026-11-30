@@ -36,7 +36,7 @@ sidebar:
 | MAX77860 · Simplified Block Diagram | 포트 쪽 CHGIN, 시스템 쪽 SYS, 배터리 위치를 먼저 찾는다. 중앙의 Switching Charger and Reverse Boost 표기는 한 변환단이 충전 방향과 역방향 공급에 쓰임을 보여 준다. [MAX77860, 2쪽](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77860.pdf#page=2) |
 | MAX77818 · 이중 입력 경로 | CHGIN 외에 WCIN이라는 별도 입력도 있다. WCIN에서 CHGIN 쪽으로 공급하는 모드가 있으므로, OTG라는 이름을 만나면 해당 모드 그림에서 켜진 스위치와 실제 공급원부터 확인한다. [MAX77818, 41·44쪽](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX77818.pdf#page=44) |
 
-세 그림에서 변한 것은 핀의 위치가 아니라 **누가 전력을 내고 어디서 쓰는가**다. 입력 제약을 확인하려면 VBUS와 BAT를 함께 보고, 배터리가 방전 중이라면 그 전력이 SYS에서 소비되는지 포트를 통해 외부까지 가는지 따라간다.
+세 그림에서 VBUS·SYS·BAT의 위치는 같다. 화살표를 따라가면 각 상태에서 전력을 공급하는 쪽과 소비하는 쪽을 찾을 수 있다. 입력 제약을 확인하려면 VBUS와 BAT를 함께 보고, 배터리가 방전 중이라면 그 전력이 SYS에서 소비되는지 포트를 통해 외부까지 가는지 따라간다.
 
 ## 직접 충전으로 이어 읽기
 

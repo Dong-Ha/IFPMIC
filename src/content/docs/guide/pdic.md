@@ -5,13 +5,13 @@ sidebar:
   order: 5
 ---
 
-USB Type-C의 연결 감지와 USB Power Delivery 전력 계약을 물리적으로 다른 두 선에서 읽는다.
+PDIC는 CC 핀에서 USB Type-C 연결을 감지하고 USB Power Delivery 메시지를 주고받는다. 합의한 조건에 따라 전력을 공급하는 선은 VBUS다.
 
 ## 기능 관계
 
 ![구성 채널(CC)에서는 상대를 감지하고 메시지를 교환한다. 합의된 조건에서 실제 전력을 공급하는 선은 VBUS다.](/IFPMIC/figures/pdic.svg)
 
-**연결을 확인하고 공급 조건에 합의한다.** 구성 채널(CC)에서는 상대를 감지하고 메시지를 교환한다. 합의된 조건에서 실제 전력을 공급하는 선은 VBUS다.
+그림에서 CC를 따라가면 연결 감지와 협상 블록에 닿는다. 전력이 단말로 들어오는 경로는 VBUS에서 시작한다.
 
 PDIC는 USB Power Delivery 컨트롤러다. CC는 Configuration Channel이다. Source는 전력을 주는 쪽, Sink는 받는 쪽이다. 이 장은 단말이 전력을 받는 방향을 기준으로 한다.
 
