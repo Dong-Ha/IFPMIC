@@ -42,3 +42,5 @@ Sink가 다른 고정 전원 조건을 선택해 활성 CC 핀으로 **Request**
 ## 직접 충전으로 이어 읽기
 
 [직접 충전·PPS · 배터리 전압과 어댑터 요청](../../system/direct-charge-pps/)
+
+[하드웨어 판정 이어 읽기 · PDIC · 첫 메시지 전의 방향과 역할](../typec-attach/)

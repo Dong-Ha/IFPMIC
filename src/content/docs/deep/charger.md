@@ -46,3 +46,5 @@ BQ25890/2는 이때도 충전전류를 줄인다. 입력전류는 상한 근처�
 ## 시스템 전력 경로로 이어 읽기
 
 [Power Path·OTG · 입력과 배터리에서 SYS와 USB 포트까지](../../system/power-path-otg/)
+
+[하드웨어 판정 이어 읽기 · Charger · 충전 종료와 재충전](../charge-completion/)
