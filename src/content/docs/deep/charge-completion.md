@@ -1,5 +1,5 @@
 ---
-title: Charger · 충전 종료와 재충전
+title: Charger · 초기 충전부터 종료와 재충전까지
 description: 정상 충전의 정전압 구간에서는 전압이 유지되고 전류가 줄어 종료된다. 종료 후 셀 전압이 재충전 문턱 아래로 내려가면 다음 주기가 시작된다.
 sidebar:
   order: 5

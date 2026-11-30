@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" role="img" aria-labelledby="title"><title id="title">두 스위치 상태에서 SYS로 이어지는 인덕터 전류</title><rect width="500" height="360" fill="#f3f8f6"/><defs><marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5" fill="#236a59"/></marker></defs>
+<g transform="translate(8,12)" font-family="system-ui,sans-serif" font-size="17" fill="#183f39">
+<text x="10" y="20" font-weight="bold">입력에서 에너지를 공급하는 구간</text>
+<text x="10" y="67">PMID</text><path d="M62 62h42 m38 0h35V96" fill="none" stroke="#236a59" stroke-width="3"/>
+<path d="M104 62l38 0" stroke="#236a59" stroke-width="3"/>
+<text x="82" y="88">Q2 켜짐</text>
+<text x="10" y="135">접지</text><path d="M62 130h42 m38 0h35V96" fill="none" stroke="#909a97" stroke-width="3"/>
+<path d="M104 130l38 -13" stroke="#909a97" stroke-width="3"/>
+<text x="82" y="156">Q3 꺼짐</text>
+<text x="182" y="87">SW</text><path d="M177 96h59 q8 -23 16 0 q8 -23 16 0 q8 -23 16 0 q8 -23 16 0 h130" fill="none" stroke="#236a59" stroke-width="3" marker-end="url(#tip)"/><text x="240" y="126">인덕터</text><text x="442" y="102">SYS</text></g>
+<g transform="translate(8,187)" font-family="system-ui,sans-serif" font-size="17" fill="#183f39">
+<text x="10" y="20" font-weight="bold">인덕터가 에너지를 공급하는 구간</text>
+<text x="10" y="67">PMID</text><path d="M62 62h42 m38 0h35V96" fill="none" stroke="#909a97" stroke-width="3"/>
+<path d="M104 62l38 -13" stroke="#909a97" stroke-width="3"/>
+<text x="82" y="88">Q2 꺼짐</text>
+<text x="10" y="135">접지</text><path d="M62 130h42 m38 0h35V96" fill="none" stroke="#236a59" stroke-width="3"/>
+<path d="M104 130l38 0" stroke="#236a59" stroke-width="3"/>
+<text x="82" y="156">Q3 켜짐</text>
+<text x="182" y="87">SW</text><path d="M177 96h59 q8 -23 16 0 q8 -23 16 0 q8 -23 16 0 q8 -23 16 0 h130" fill="none" stroke="#236a59" stroke-width="3" marker-end="url(#tip)"/><text x="240" y="126">인덕터</text><text x="442" y="102">SYS</text></g>
+</svg>
