@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
-import { codebookChapters, readingPaths } from './src/data/reading-paths.mjs';
+import { codebookSections, readingPaths } from './src/data/reading-paths.mjs';
 
 export default defineConfig({
   site: 'https://dong-ha.github.io',
@@ -17,7 +17,7 @@ export default defineConfig({
       { label: 'IFPMIC 입문', items: [{ autogenerate: { directory: 'guide' } }] },
       { label: 'IP별 하드웨어 심화', items: readingPaths },
       { label: '시스템 전력 경로', items: [{ autogenerate: { directory: 'system' } }] },
-      { label: 'S2MF301 코드북', items: codebookChapters },
+      ...codebookSections,
     ],
     customCss: ['./src/styles/handbook.css'],
   })],

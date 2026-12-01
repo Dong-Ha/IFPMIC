@@ -49,3 +49,5 @@ FG 파일 **1862–1877행**에서는 같은 속성 안에서도 요청 인자�
 ## Android 화면에는 어떻게 이어질까?
 
 AOSP의 기본 경로에서 Health 계층은 설정된 `capacity` 경로에서 잔량을 읽는다. `BatteryService`가 배터리 상태 변경에 잔량 레벨을 실어 보내면 SystemUI가 레벨과 척도로 상태 표시줄 백분율을 구한다. a56x 커널에서 추적한 끝점은 `battery/capacity`이며, 이 마지막 연결은 AOSP 구현을 기준으로 읽는다. [BatteryMonitor](https://android.googlesource.com/platform/system/core/+/2055364f8331ae9d103c4b61a44edb19ebc6a094/healthd/BatteryMonitor.cpp) · [BatteryService](https://android.googlesource.com/platform/frameworks/base/+/d175b6c/services/core/java/com/android/server/BatteryService.java) · [SystemUI](https://android.googlesource.com/platform/frameworks/base/+/9da5f37f8fd18044364ff3d2791338f9709721fc/packages/SystemUI/src/com/android/systemui/statusbar/policy/BatteryControllerImpl.java)
+
+**심화 읽기** · [잔량이 계속 80%인데도 변경 알림이 나갈까?](/IFPMIC/codebook/battery-event/)

@@ -38,3 +38,17 @@ export const codebookChapters = [
   { slug: 'codebook/muic', label: 'MUIC · PC 연결과 스위치' },
   { slug: 'codebook/pdic', label: 'PDIC · 고정 전원 계약' },
 ];
+
+export const codebookSections = [
+  { label: 'S2MF301 기본 네 장', items: codebookChapters },
+  { label: 'IP별 코드 심화', items: [
+    { slug: 'codebook/battery-event', label: 'FG · 배터리 변경 통지' },
+    { slug: 'codebook/charger-vote', label: 'Charger · 두 전류의 결정' },
+    { slug: 'codebook/charger-ivr', label: 'Charger · IVR 이후의 입력 상한' },
+    { slug: 'codebook/muic-detach', label: 'MUIC · PC 분리와 데이터 경로' },
+    { slug: 'codebook/pdic-timeout', label: 'PDIC · 전원 전환 시간 초과' },
+  ] },
+  { label: '공통 소스 길잡이', items: [
+    { slug: 'codebook/mfd-fg', label: 'MFD와 FG 장치 등록' },
+  ] },
+];

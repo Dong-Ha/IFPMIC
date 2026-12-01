@@ -1,14 +1,17 @@
 ---
 import { getEntry } from 'astro:content';
 import BookHome from '../../layouts/BookHome.astro';
-import { codebookChapters } from '../../data/reading-paths.mjs';
+import { codebookChapters, codebookSections } from '../../data/reading-paths.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const chapters = await Promise.all(codebookChapters.map(async ({ slug, label }) => {
-  const entry = await getEntry('docs', slug);
-  if (!entry) throw new Error('Missing codebook chapter: ' + slug);
-  return { slug, label, description: entry.data.description };
-}));
+const sections = await Promise.all(codebookSections.map(async ({ label, items }) => ({
+  label,
+  chapters: await Promise.all(items.map(async ({ slug, label }) => {
+    const entry = await getEntry('docs', slug);
+    if (!entry) throw new Error('Missing codebook chapter: ' + slug);
+    return { slug, label, description: entry.data.description };
+  })),
+})));
 ---
 <BookHome title="IFPMIC 코드북" description="a56x의 S2MF301 Linux 드라이버를 소스와 함께 읽는 IFPMIC 코드북">
   <section class="hero">
@@ -16,7 +19,7 @@ const chapters = await Promise.all(codebookChapters.map(async ({ slug, label }) 
       <p class="kicker">S2MF301 · a56x</p>
       <h1>IFPMIC<br/>코드북</h1>
       <p class="intro">배터리 잔량은 어디에서 읽고 충전전류는 어디에 쓸까요? 단말의 동작을 출발점으로 Linux 드라이버의 함수와 레지스터를 따라갑니다.</p>
-      <a class="cta" href={base + '/' + chapters[0].slug + '/'}>FG부터 읽기 <span aria-hidden="true">→</span></a>
+      <a class="cta" href={base + '/' + codebookChapters[0].slug + '/'}>FG부터 읽기 <span aria-hidden="true">→</span></a>
     </div>
     <figure class="map code-sample">
       <figcaption>FG · 배터리 잔량을 읽는 경로</figcaption>
@@ -28,8 +31,9 @@ const chapters = await Promise.all(codebookChapters.map(async ({ slug, label }) 
       </dl>
     </figure>
   </section>
-  <section id="chapters">
-    <h2>S2MF301 코드북 목차</h2>
+  {sections.map(({ label, chapters }, index) => (
+  <section id={index === 0 ? 'chapters' : undefined}>
+    <h2>{label}</h2>
     <div class="chapter-list">
       {chapters.map(({ slug, label, description }) => (
         <a class="chapter" href={base + '/' + slug + '/'}>
@@ -38,6 +42,7 @@ const chapters = await Promise.all(codebookChapters.map(async ({ slug, label }) 
       ))}
     </div>
   </section>
+  ))}
 </BookHome>
 <style>
   .code-sample p, .code-sample dl { margin: 1rem .65rem; }
