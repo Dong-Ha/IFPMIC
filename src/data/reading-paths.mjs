@@ -53,6 +53,11 @@ export const codebookSections = [
     { slug: 'codebook/pc-charge-policy', label: 'MUIC와 Charger · PC 연결과 충전 정책' },
     { slug: 'codebook/pd-charge-policy', label: 'PDIC와 Charger · 고정 PDO와 두 전류' },
   ] },
+  { label: '배터리 충전 상태와 온도', items: [
+    { slug: 'codebook/full-charge', label: '완충 판정과 Full 표시' },
+    { slug: 'codebook/recharge', label: '완충 후 재충전' },
+    { slug: 'codebook/charge-temperature', label: '배터리 온도와 유선 충전 제한' },
+  ] },
   { label: '공통 소스 길잡이', items: [
     { slug: 'codebook/mfd-fg', label: 'MFD와 FG 장치 등록' },
   ] },
