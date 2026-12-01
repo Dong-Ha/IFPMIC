@@ -279,3 +279,18 @@ FG를 첫 장으로 집필한다. 네 장은 아래에서 정한 질문으로 �
 첫 그림에서는 FG를 읽어 배터리 저장값을 갱신하는 호출과, 나중에 sysfs 요청에 응답하는 호출을 두 시점으로 나눈다. 독자가 보고된 잔량의 출처와 단위를 위의 파일에서 다시 찾을 수 있으면 첫 장의 목표를 충족한다.
 
 **Android 화면의 배터리 %.** FG 장 끝에 한 단락으로 연결한다. AOSP의 기본 경로에서는 Health 계층이 설정된 `capacity` 경로에서 잔량을 읽고, `BatteryService`가 해당 레벨을 전달하면 SystemUI가 상태 표시줄에 쓸 백분율을 구한다. 이 설명의 범위는 AOSP의 표시 경로이며, a56x에서 직접 추적한 범위는 커널의 `battery/capacity`까지다. [BatteryMonitor](https://android.googlesource.com/platform/system/core/+/2055364f8331ae9d103c4b61a44edb19ebc6a094/healthd/BatteryMonitor.cpp) · [BatteryService](https://android.googlesource.com/platform/frameworks/base/+/d175b6c/services/core/java/com/android/server/BatteryService.java) · [SystemUI](https://android.googlesource.com/platform/frameworks/base/+/9da5f37f8fd18044364ff3d2791338f9709721fc/packages/SystemUI/src/com/android/systemui/statusbar/policy/BatteryControllerImpl.java)
+
+### S2MF301 코드북의 심화 절과 공통 길잡이
+
+첫 독서는 FG → Charger → MUIC → PDIC 순으로 네 IP를 한 번씩 읽는 과정이다. 각 기본 장 끝에서 해당 심화 절을 선택할 수 있다. 코드북 홈과 본문 목차에는 기본 장을 먼저 놓고 심화 절과 공통 소스 길잡이를 그 뒤에 둔다. 줄 번호와 보드 수치는 위의 A556B 배포본과 a56x EUR open r02를 기준으로 한다.
+
+| 심화 절 | 시작 장면과 코드에서 확인할 끝점 |
+|---|---|
+| FG · 배터리 변경 통지 | 정수 잔량이 연속 두 번 80%인 상황에서 모니터의 통지 조건, work 예약, 커널의 KOBJ_CHANGE 송신을 짚는다. Android 표시는 기존 FG 장 끝의 AOSP 설명으로 연결한다. |
+| Charger · 두 전류의 결정 | 9V 유선 어댑터 한 종류를 고정한다. 보드의 케이블 표, ICL·FCC의 독립된 투표, 두 설정 콜백을 이어 읽는다. 보드의 후보값과 적용된 설정, 실측 전류의 출처를 표시한다. |
+| Charger · IVR 이후의 입력 상한 | 같은 어댑터로 충전하던 중 입력전압 조절이 발생하는 조건을 둔다. IRQ, 지연 작업, 상태 재조회, 입력 상한 감소, 배터리 정책으로 되돌아가는 값을 순서대로 읽는다. |
+| MUIC · PC 분리 | 기본 장의 SDP에서 케이블을 뽑는다. 분리 처리에 진입하는 조건, 저장된 연결 종류, USB 데이터 스위치의 OPEN 요청을 확인한다. |
+| PDIC · 전원 전환 시간 초과 | 고정 PDO 요청이 수락된 뒤 PS_RDY를 받은 경우와 전환 대기가 만료된 경우의 다음 정책 상태를 같은 출발점에서 비교한다. |
+| 공통 · MFD와 FG 등록 | 부모 I²C 드라이버의 MFD cell, 자식 platform 드라이버의 probe, power_supply 등록에서 같은 이름이 어떤 역할로 등장하는지 추적한다. |
+
+원고에는 처음 펼칠 파일, 분기 조건, 마지막에 확인할 변수·레지스터·이벤트를 제시한다. 코드에서 가능한 사건 순서와 실기에서 수집한 기록은 출처를 밝혀 구별한다.
