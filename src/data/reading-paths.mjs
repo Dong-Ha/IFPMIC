@@ -48,6 +48,11 @@ export const codebookSections = [
     { slug: 'codebook/muic-detach', label: 'MUIC · PC 연결 해제와 데이터 경로' },
     { slug: 'codebook/pdic-timeout', label: 'PDIC · 전원 전환 시간 초과' },
   ] },
+  { label: 'IP를 연결해서 읽기', items: [
+    { slug: 'codebook/charger-fg-current', label: 'Charger와 FG · 충전 목표와 측정 전류' },
+    { slug: 'codebook/pc-charge-policy', label: 'MUIC와 Charger · PC 연결과 충전 정책' },
+    { slug: 'codebook/pd-charge-policy', label: 'PDIC와 Charger · 고정 PDO와 두 전류' },
+  ] },
   { label: '공통 소스 길잡이', items: [
     { slug: 'codebook/mfd-fg', label: 'MFD와 FG 장치 등록' },
   ] },

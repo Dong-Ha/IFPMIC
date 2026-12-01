@@ -39,3 +39,5 @@ RDO를 만드는 함수는 `common/usbpd_manager.c` **1790–1831행**에 있다
 PS_RDY 수신은 어댑터가 CC 선으로 준비 완료를 알렸다는 뜻이다. 그 순간의 전압을 확인하려면 커넥터의 **VBUS와 GND 사이**를 측정한다. 셀에 실제로 흐른 충전전류는 **BAT 경로**에서 측정한다.
 
 **심화 읽기** · [Accept를 받은 뒤 PS_RDY가 오지 않으면?](/IFPMIC/codebook/pdic-timeout/)
+
+**IP를 연결해서 읽기** · [고정 PDO로 입력전류와 충전전류를 정하는 과정](/IFPMIC/codebook/pd-charge-policy/)

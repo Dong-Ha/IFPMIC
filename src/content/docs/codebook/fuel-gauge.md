@@ -51,3 +51,5 @@ FG 파일 **1862–1877행**에서 RAW 요청과 일반 요청은 모두 `s2mf30
 a56x 배포 소스에서 확인한 범위는 커널의 `battery/capacity`까지다. 그 뒤의 흐름은 Android 오픈소스 프로젝트(AOSP)의 기본 구현에서 볼 수 있다. Health 계층이 설정된 경로에서 잔량을 읽고, `BatteryService`가 잔량과 기준값을 전달한다. SystemUI는 두 값으로 상태 표시줄의 백분율을 계산한다. [BatteryMonitor](https://android.googlesource.com/platform/system/core/+/2055364f8331ae9d103c4b61a44edb19ebc6a094/healthd/BatteryMonitor.cpp) · [BatteryService](https://android.googlesource.com/platform/frameworks/base/+/d175b6c/services/core/java/com/android/server/BatteryService.java) · [SystemUI](https://android.googlesource.com/platform/frameworks/base/+/9da5f37f8fd18044364ff3d2791338f9709721fc/packages/SystemUI/src/com/android/systemui/statusbar/policy/BatteryControllerImpl.java)
 
 **심화 읽기** · [잔량이 계속 80%인데도 변경 알림이 나갈까?](/IFPMIC/codebook/battery-event/)
+
+**IP를 연결해서 읽기** · [FG에서 배터리 전류를 읽는 시점과 단위](/IFPMIC/codebook/charger-fg-current/)

@@ -33,3 +33,5 @@ sidebar:
 `USB DETECTED` 로그는 **포트 종류를 판정한 시점**에 찍힌다. 이후 데이터 경로까지 선택했는지 확인하려면 공통 계층의 USB 분기, 칩 콜백, `MANUAL_SW_CTRL`의 스위치 필드를 순서대로 본다.
 
 **심화 읽기** · [PC에서 케이블을 뽑으면 USB 신호선은 어떻게 될까?](/IFPMIC/codebook/muic-detach/)
+
+**IP를 연결해서 읽기** · [PC 연결 판정이 배터리의 충전 정책에 도달하는 과정](/IFPMIC/codebook/pc-charge-policy/)
