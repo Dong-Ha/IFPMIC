@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" role="img" aria-labelledby="title desc" font-family="system-ui,sans-serif">
   <title id="title">충전 목표를 쓰는 곳과 배터리 전류를 읽는 곳</title>
-  <desc id="desc">어댑터에서 충전기로 들어온 전력은 시스템과 배터리로 나뉜다. CHG_CTRL12는 충전 목표를 설정하고 FG는 배터리 경로의 전류를 측정한다. 모니터와 sysfs는 각자 조회할 때 FG에 다른 단위로 값을 요청한다.</desc>
+  <desc id="desc">어댑터에서 충전기로 들어온 전력은 시스템과 배터리로 나뉜다. 메인 충전기 드라이버는 CHG_CTRL12에 충전 목표를 쓰고 FG는 배터리 경로의 전류를 측정한다. 모니터와 sysfs는 각자 조회할 때 FG에 다른 단위로 값을 요청한다.</desc>
   <defs><marker id="head" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#a0e7c7"/></marker></defs>
   <rect width="500" height="360" rx="12" fill="#102d30"/>
   <g fill="#eaf6ed" font-size="18"><text x="22" y="31">충전 중 전력 경로</text></g>
@@ -13,6 +13,6 @@
   <g stroke="#86b3a6" stroke-width="1.5" fill="none"><path d="M234 127v16"/><path d="M357 113v30"/></g>
   <g fill="#c0e5db" font-size="15" text-anchor="middle"><text x="234" y="163">충전 목표 설정</text><text x="234" y="184">CHG_CTRL12</text><text x="363" y="163">FG 전류 측정</text><text x="363" y="184">RCUR_CC</text></g>
   <path d="M18 204h464" stroke="#60877d"/>
-  <g fill="#effbf6" font-size="17"><text x="22" y="235">같은 FG에 두 번의 독립적인 조회</text></g>
-  <g fill="#c0e5db" font-size="16"><text x="22" y="272">모니터 실행 시</text><text x="173" y="272">mA로 요청 → 구조체에 저장</text><text x="22" y="313">sysfs 읽기 시</text><text x="173" y="313">µA로 요청 → 사용자에게 반환</text></g>
+  <g fill="#effbf6" font-size="17"><text x="22" y="235">같은 FG 측정값을 읽는 두 경로</text></g>
+  <g fill="#c0e5db" font-size="16"><text x="22" y="272">배터리 모니터</text><text x="173" y="272">mA로 요청 → 구조체에 저장</text><text x="22" y="313">sysfs 조회</text><text x="173" y="313">µA로 요청 → 사용자에게 반환</text></g>
 </svg>

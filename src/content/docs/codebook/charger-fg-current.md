@@ -1,31 +1,31 @@
 ---
 title: 보드 설정에 2,350 mA가 보이는데, current_now는 무엇을 보여 줄까?
-description: 9 V 어댑터의 충전전류 후보에서 출발해 배터리 모니터와 sysfs가 FG 전류를 각각 언제, 어떤 단위로 읽는지 확인한다.
+description: a56x의 9 V 어댑터 설정과 배터리 전류 측정값을 구분하고, 모니터 로그와 sysfs에서 단위와 조회 시각을 확인한다.
 ---
 
-a56x 보드 파일에서 9 V 어댑터의 충전전류를 검색하면 `2350`이 나온다. 이 숫자를 단말에서 읽은 `battery/current_now`와 비교하려면 두 가지를 먼저 확인해야 한다. **보드가 최종적으로 제안한 값은 얼마인가? FG는 어느 경로의 전류를 읽었는가?**
+a56x 보드 파일에서 9 V 어댑터를 찾으면 충전전류 항목에 `2350`이 보인다. 단말에서 `cat /sys/class/power_supply/battery/current_now`를 실행하면 어떤 숫자가 나올까? 보드 파일은 배터리 드라이버가 **충전기에 요청할 목표**를 정할 때 쓰고, `current_now`는 연료 게이지(FG)가 **배터리에 실제로 흐르는 전류**를 측정한 결과를 읽을 때 쓴다.
 
-![충전기는 배터리 충전 목표를 CHG_CTRL12에 설정한다. FG는 배터리 경로의 전류를 측정하고, 모니터에는 mA, sysfs 조회에는 µA로 반환한다.](/IFPMIC/figures/charger-fg-current.svg)
+![메인 충전기 드라이버는 CHG_CTRL12에 충전 목표를 쓴다. FG는 배터리 경로의 전류를 측정한다. 모니터는 mA로, sysfs는 µA로 측정값을 요청한다.](/IFPMIC/figures/charger-fg-current.svg)
 
 ## 보드 파일에서 같은 그룹을 두 번 찾는다
 
-제품 디렉터리 `exynos/device/mx/mx8855/` 아래의 `arch/arm64/boot/dts/samsung/a56x/a56x_eur_open_w00_r02.dtso`를 연다. **5176–5181행**에서 `SEC_BATTERY_CABLE_9V_TA`가 속한 `current_group_4`에는 입력전류 상한 1650 mA와 충전전류 목표 2350 mA가 적혀 있다. 파일 아래의 **5511–5517행**은 같은 케이블 표를 다시 열어 이 그룹의 `charging_current`를 `MAX_FCC`로 바꾼다. **5345행**에서 그 값은 **3150 mA**다.
+제품 디렉터리 `exynos/device/mx/mx8855/`에서 `arch/arm64/boot/dts/samsung/a56x/a56x_eur_open_w00_r02.dtso`를 연다. **5176–5181행**의 `current_group_4`에는 9 V 어댑터(`SEC_BATTERY_CABLE_9V_TA`)의 입력전류 상한이 1,650 mA, 충전전류 목표가 2,350 mA로 적혀 있다. **5511–5517행**에서 같은 그룹을 다시 열어 `charging_current`만 `MAX_FCC`로 바꾼다. `MAX_FCC`의 정의는 **5345행**에 있다.
 
-따라서 이 그룹이 제안하는 값은 입력 쪽 1650 mA, 배터리 쪽 3150 mA다. 배터리 정책이 다른 제한까지 고려해 결정한 충전전류 목표를 메인 충전기가 CHG_CTRL12에 쓴다. 한편 입력 전력은 시스템에도 공급되고, 배터리에 흐르는 전류는 충전 단계와 부하에 따라 달라진다. 배터리 전류를 확인하려면 FG로 가야 한다. [두 전류를 결정하는 과정](/IFPMIC/codebook/charger-vote/) · [배포 소스 열기](/IFPMIC/codebook/fuel-gauge/#소스-열기)
+따라서 r02 보드에서 이 어댑터가 제안하는 **충전전류 목표는 3,150 mA**다. 배터리 드라이버는 온도 등 다른 제한을 함께 고려해 목표를 정하고, 메인 충전기 드라이버는 이를 CHG_CTRL12의 설정값으로 변환해 쓴다. 충전 중에는 어댑터가 시스템에도 전력을 공급한다. 같은 목표를 설정해도 시스템 부하와 충전 단계에 따라 배터리에 흐르는 전류는 달라질 수 있다. [두 전류를 결정하는 과정](/IFPMIC/codebook/charger-vote/) · [배포 소스 열기](/IFPMIC/codebook/fuel-gauge/#소스-열기)
 
 ## 같은 FG를 누가 언제 읽었는가?
 
-제품 디렉터리의 `drivers/battery/common/sec_battery.c`에서 `POWER_SUPPLY_PROP_CURRENT_NOW`를 찾는다. 아래 두 호출은 같은 속성을 요청하지만 **호출 시점과 요청 단위**가 다르다.
+`drivers/battery/common/sec_battery.c`에서 `POWER_SUPPLY_PROP_CURRENT_NOW`를 찾는다. 배터리 모니터와 sysfs는 같은 FG 속성을 서로 다른 시점과 단위로 요청한다.
 
-| 호출 시점 | FG에 보내는 요청 | 결과가 가는 곳 |
+| 누가 읽는가 | FG에 요청하는 단위 | 결과를 사용하는 곳 |
 |---|---|---|
-| 배터리 모니터가 정보를 갱신할 때 | `sec_bat_get_battery_current_info()`가 `SEC_BATTERY_CURRENT_MA`로 요청한다(4135–4142행). | 그때의 mA 값을 `battery->current_now`에 저장한다. |
-| 사용자가 `cat /sys/class/power_supply/battery/current_now`를 실행할 때 | `sec_bat_get_property()`가 `SEC_BATTERY_CURRENT_UA`로 FG에 다시 요청한다(7440–7445행). | 이번 조회에서 얻은 µA 값을 `val->intval`로 반환한다. |
+| 배터리 모니터가 상태를 갱신할 때 | `sec_bat_get_battery_current_info()`가 `SEC_BATTERY_CURRENT_MA`를 지정한다(4135–4142행). | 모니터가 mA 값을 `battery->current_now`에 저장한다. |
+| 사용자가 sysfs의 `battery/current_now`를 읽을 때 | `sec_bat_get_property()`가 `SEC_BATTERY_CURRENT_UA`를 지정한다(7440–7445행). | 배터리 드라이버가 이번 조회의 µA 값을 `val->intval`로 반환한다. |
 
-잔량을 읽던 때와 비교해 보자. 일반적인 `battery/capacity` 조회는 배터리 드라이버가 앞서 저장한 값을 반환한다. 반면 이 보드의 `current_now` 조회는 FG 레지스터에 그때 들어 있는 결과를 읽는다. 두 요청 사이에 칩의 측정 결과가 갱신됐는지는 이 호출만으로 알 수 없다. [잔량의 갱신과 조회](/IFPMIC/codebook/fuel-gauge/)
+일반적인 `battery/capacity` 조회는 배터리 드라이버가 저장해 둔 잔량을 반환한다. 이 보드에서 `battery/current_now`를 읽으면 FG 드라이버가 전류 레지스터를 다시 읽는다. 이때 얻는 값은 레지스터에 들어 있는 최근 측정 결과다. 두 번 읽는 사이에 칩이 측정 결과를 갱신했는지는 조회 시각만으로 판단할 수 없다. [잔량의 갱신과 조회](/IFPMIC/codebook/fuel-gauge/)
 
 ## 부호는 FG에서, 단위는 요청 분기에서 확인한다
 
-`drivers/battery/fuelgauge/s2mf301_fuelgauge/s2mf301_fuelgauge.c` **1325–1348행**의 `s2mf301_get_current()`는 RCUR_CC 두 바이트를 합친다. 최상위 비트가 1인 충전 분기는 2의 보수로 크기를 구하고, 방전 분기는 음의 부호를 적용한다. 이 함수의 계산 결과와 로그 단위는 mA다. 같은 파일 **1849–1853행**에서 µA 요청일 때만 결과에 1000을 곱한다.
+`drivers/battery/fuelgauge/s2mf301_fuelgauge/s2mf301_fuelgauge.c`의 `s2mf301_get_current()`는 RCUR_CC의 두 바이트를 합친다(**1325–1348행**). 최상위 비트가 1이면 충전 방향으로 해석해 2의 보수로 전류의 크기를 구한다. 방전 방향이면 음의 부호를 적용한다. 함수가 로그에 남기고 반환하는 단위는 mA다. **1849–1853행**에서 µA를 요청한 경우에만 그 결과에 1,000을 곱한다.
 
-예를 들어 정상 조회에서 FG가 **−200 mA**를 계산했다면 그 호출의 sysfs 반환값은 **−200000 µA**다. 음수는 이 구현에서 배터리의 방전 방향을 뜻한다. 앞선 모니터 로그와 비교할 때는 단위를 맞춘 뒤 두 기록의 조회 시각을 확인한다. 이 예의 숫자는 단위와 부호를 설명하기 위한 값이다.
+예를 들어 sysfs 조회가 성공했고 그때 FG 드라이버가 계산한 값이 **−200 mA**라면, `cat`에는 `-200000`이 표시된다. 단위는 µA이고 음수는 방전 방향을 뜻한다. 앞서 남은 모니터 로그와 비교할 때는 먼저 단위를 맞추고, 각각 언제 읽은 값인지 확인한다.
