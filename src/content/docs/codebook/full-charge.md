@@ -34,3 +34,5 @@ description: FG에서 읽은 두 전류가 완충 기준을 만족한 시점과 
 `cat /sys/class/power_supply/battery/status`를 실행하면 `sec_bat_get_property()`의 상태 조회 분기가 `sec_bat_check_status()`를 호출한다(7331–7333행). 별도 표시 조건이 없으면 이 함수는 저장된 상태를 반환한다(7277–7320행). 커널의 `kernel-6.6/drivers/power/supply/power_supply_sysfs.c` 80행에서 이 상태에 대응하는 문자열이 `Full`이다. 따라서 **1차가 끝나 2차 충전 중일 때도 같은 문자열이 보인다.**
 
 잔량을 표시하는 `battery/capacity`는 별도 속성이다. 일반 조회에서는 저장 잔량을 쓰고, 완충 상태에서 추가 조건을 만족하면 100을 반환한다(7460–7473행). 완충 판정 당시의 잔량을 추적할 때는 모니터가 저장한 값과 이후 sysfs가 표시한 값을 구분해 읽는다. [FG와 보고 잔량](/IFPMIC/codebook/fuel-gauge/) · [다음 장 · 완충 후 재충전](/IFPMIC/codebook/recharge/)
+
+일반 유선 충전에서 2차 완료 후 요청한 충전 중지 모드는 S2MF301의 벅 변환기를 계속 사용할 수 있게 한다. [충전 중지와 벅 전력 경로](/IFPMIC/codebook/charger-off-modes/)

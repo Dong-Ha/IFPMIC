@@ -7,7 +7,7 @@ description: 잔량이 그대로여도 배터리 모니터가 변경 처리를 �
 
 ## 모니터가 무엇을 비교하는지 읽는다
 
-a56x 제품 소스의 `drivers/battery/common/sec_battery.c` **5375–5391행**에서 `sec_bat_monitor_work()`를 연다. `sb_check_skip_monitor()`가 거짓이면 모니터가 내부 점검을 실행한 뒤 `power_supply_changed(battery->psy_bat)`를 호출한다. 이 호출에는 ‘이전 잔량과 새 잔량이 다를 때’라는 조건이 없다. 점검을 생략하는 주기에는 이 분기의 알림 요청도 생략한다.
+a56x 제품 소스의 `drivers/battery/common/sec_battery.c` **5375–5391행**에서 `sec_bat_monitor_work()`를 연다. `sb_check_skip_monitor()`가 거짓이면 모니터가 내부 점검을 실행한 뒤 `power_supply_changed(battery->psy_bat)`를 호출한다. 이 호출에는 ‘이전 잔량과 새 잔량이 다를 때’라는 조건이 없다. 절전 복귀 뒤 일부 방전 조건에서는 4916–4952행의 축약 경로가 전압·잔량·온도를 갱신하고 그 안에서 변경을 알린다. 어느 경로가 알렸는지는 해당 주기의 분기를 확인한다. [배터리 모니터의 검사 순서](/IFPMIC/codebook/monitor-order/)
 
 | 소스에서 따라갈 순서 | 그때 확인할 값이나 사건 |
 |---|---|
