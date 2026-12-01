@@ -1,22 +1,22 @@
 ---
 title: 잔량이 계속 80%인데도 변경 알림이 나갈까?
-description: 배터리 모니터가 값을 갱신하는 순간부터 커널이 사용자 공간에 변경을 알리는 순간까지 읽는다.
+description: 잔량이 그대로여도 배터리 모니터가 변경 처리를 예약하고 커널이 사용자 공간에 이벤트를 보내는 조건을 살펴본다.
 ---
 
-처음 읽은 `battery/capacity`도 80, 다음에 읽은 값도 80이라고 하자. 그사이에 커널은 `battery`의 변경을 알릴 수 있다. 이때 알림의 대상은 잔량 하나보다 넓다. 충전 상태와 온도 등 여러 속성을 가진 **배터리 장치 전체**다. [FG 기본 장 · 정수 잔량의 출처](/IFPMIC/codebook/fuel-gauge/)
+`battery/capacity`를 두 번 읽었더니 모두 80이었다. 두 번의 조회 사이에 배터리 변경 이벤트가 발생할 수 있을까? 그렇다. 커널이 변경을 알리는 대상은 전원 장치 `battery`다. 이 장치에는 잔량 외에도 충전 상태와 온도 같은 속성이 있다. [FG 기본 장 · 정수 잔량의 출처](/IFPMIC/codebook/fuel-gauge/)
 
 ## 모니터가 무엇을 비교하는지 읽는다
 
-a56x 제품 소스의 `drivers/battery/common/sec_battery.c` **5375–5391행**에서 `sec_bat_monitor_work()`를 연다. `sb_check_skip_monitor()`가 거짓이면 내부 점검을 실행하고 `power_supply_changed(battery->psy_bat)`를 호출한다. 두 줄 사이에는 이전 잔량과 새 잔량의 비교가 없다. 점검을 건너뛴 주기에는 이 분기의 통지 호출도 건너뛴다.
+a56x 제품 소스의 `drivers/battery/common/sec_battery.c` **5375–5391행**에서 `sec_bat_monitor_work()`를 연다. `sb_check_skip_monitor()`가 거짓이면 모니터가 내부 점검을 실행한 뒤 `power_supply_changed(battery->psy_bat)`를 호출한다. 이 호출에는 ‘이전 잔량과 새 잔량이 다를 때’라는 조건이 없다. 점검을 생략하는 주기에는 이 분기의 알림 요청도 생략한다.
 
 | 소스에서 따라갈 순서 | 그때 확인할 값이나 사건 |
 |---|---|
 | ① 일반 점검 경로에서 FG를 조회한다 | 같은 파일 5295–5298행, 5227행, 5145행을 거쳐 배터리 정보를 읽는다. 4233행과 4198행에서 SOC 조회 결과가 배터리 쪽 저장값에 반영된다. 정수 결과가 같으면 저장값은 여전히 80이다. |
 | ② 모니터가 변경 처리를 예약한다 | 5387행에서 넘기는 인자는 전원 장치 포인터다. 공통 커널의 `power_supply_changed()`는 그 장치의 `changed` 플래그를 세우고 `changed_work`를 예약한다. |
-| ③ 예약한 작업이 사용자 공간에 알린다 | 작업 함수는 플래그를 확인해 내린 뒤 커널의 notifier를 호출하고, `kobject_uevent(&psy->dev.kobj, KOBJ_CHANGE)`로 장치 변경을 송신한다. |
+| ③ 예약된 작업이 변경을 알린다 | 작업 함수는 `changed`가 참이면 플래그를 지운다. 커널 내부에 변경을 통지한 뒤 `kobject_uevent(&psy->dev.kobj, KOBJ_CHANGE)`를 호출해 사용자 공간에 이벤트를 보낸다. |
 
-②와 ③은 압축본 최상위의 `kernel-6.6/drivers/power/supply/power_supply_core.c` **123–134행**, **85–110행**에서 찾는다. 작업이 시작되기 전에 같은 장치에 통지 요청이 겹치면 이미 세워진 플래그와 예약된 작업을 공유할 수 있다. 호출 횟수를 그대로 사용자 공간의 이벤트 개수로 환산하기 어려운 이유다.
+공통 커널의 `kernel-6.6/drivers/power/supply/power_supply_core.c`에서 ②의 예약은 **123–134행**, ③의 송신은 **85–110행**에 있다. 같은 장치에 대한 알림 요청이 작업 실행 전에 여러 번 들어오면 한 번의 작업으로 처리될 수 있다. 따라서 로그에서 요청이 두 번 보여도 사용자 공간에서 이벤트를 두 번 받는다고 단정할 수 없다.
 
 ## 나중에 capacity를 읽으면
 
-사용자가 `cat /sys/class/power_supply/battery/capacity`를 실행하는 시점은 위 표와 독립적이다. 그때 `sec_bat_get_property()`의 일반 분기(7460–7473행)는 저장된 정수 잔량을 돌려준다. 따라서 **80을 읽었다**는 관측과 **배터리 장치에서 변경 이벤트가 나갔다**는 관측은 함께 성립한다. Android에서 이 값을 화면에 전달하는 과정은 [FG 기본 장의 마지막 절](/IFPMIC/codebook/fuel-gauge/#android-화면에는-어떻게-이어질까)에서 이어진다.
+`cat /sys/class/power_supply/battery/capacity`는 사용자가 실행한 시점의 조회다. `sec_bat_get_property()`의 일반 분기(배터리 파일 7460–7473행)는 그때 저장돼 있는 정수 잔량을 반환한다. 앞선 모니터 주기에 변경 이벤트가 발생했어도 저장값이 80이면 다시 80을 읽는다. [Android 화면에 잔량이 표시되는 과정](/IFPMIC/codebook/fuel-gauge/#android-화면에는-어떻게-이어질까)

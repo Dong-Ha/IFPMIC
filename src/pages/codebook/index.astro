@@ -13,21 +13,21 @@ const sections = await Promise.all(codebookSections.map(async ({ label, items })
   })),
 })));
 ---
-<BookHome title="IFPMIC 코드북" description="a56x의 S2MF301 Linux 드라이버를 소스와 함께 읽는 IFPMIC 코드북">
+<BookHome title="IFPMIC 코드북" description="a56x에서 배터리 잔량, 충전전류, USB 연결과 전원 협상을 처리하는 드라이버를 읽는다.">
   <section class="hero">
     <div>
       <p class="kicker">S2MF301 · a56x</p>
       <h1>IFPMIC<br/>코드북</h1>
-      <p class="intro">배터리 잔량은 어디에서 읽고 충전전류는 어디에 쓸까요? 단말의 동작을 출발점으로 Linux 드라이버의 함수와 레지스터를 따라갑니다.</p>
+      <p class="intro">화면에 표시되는 배터리 잔량은 어디에서 올까요? PC와 어댑터를 연결하면 단말은 무엇을 확인할까요? 네 가지 동작을 a56x 커널 소스에서 하나씩 따라갑니다.</p>
       <a class="cta" href={base + '/' + codebookChapters[0].slug + '/'}>FG부터 읽기 <span aria-hidden="true">→</span></a>
     </div>
     <figure class="map code-sample">
-      <figcaption>FG · 배터리 잔량을 읽는 경로</figcaption>
+      <figcaption>FG · 배터리 잔량을 읽을 때와 갱신할 때</figcaption>
       <p><code>/sys/class/power_supply/battery/capacity</code></p>
       <dl>
-        <div><dt>조회</dt><dd><code>sec_bat_get_property()</code></dd></div>
-        <div><dt>저장값</dt><dd><code>battery-&gt;capacity</code></dd></div>
-        <div><dt>갱신</dt><dd><code>sec_bat_get_batt_capacity()</code></dd></div>
+        <div><dt>조회 함수</dt><dd><code>sec_bat_get_property()</code></dd></div>
+        <div><dt>반환할 값</dt><dd><code>battery-&gt;capacity</code></dd></div>
+        <div><dt>값 갱신</dt><dd><code>sec_bat_get_battery_soc_info()</code></dd></div>
       </dl>
     </figure>
   </section>

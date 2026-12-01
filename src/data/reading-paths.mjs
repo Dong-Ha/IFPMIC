@@ -42,10 +42,10 @@ export const codebookChapters = [
 export const codebookSections = [
   { label: 'S2MF301 기본 네 장', items: codebookChapters },
   { label: 'IP별 코드 심화', items: [
-    { slug: 'codebook/battery-event', label: 'FG · 배터리 변경 통지' },
-    { slug: 'codebook/charger-vote', label: 'Charger · 두 전류의 결정' },
-    { slug: 'codebook/charger-ivr', label: 'Charger · IVR 이후의 입력 상한' },
-    { slug: 'codebook/muic-detach', label: 'MUIC · PC 분리와 데이터 경로' },
+    { slug: 'codebook/battery-event', label: 'FG · 배터리 상태 변경 알림' },
+    { slug: 'codebook/charger-vote', label: 'Charger · 입력전류와 충전전류 결정' },
+    { slug: 'codebook/charger-ivr', label: 'Charger · IVR 이후의 입력전류 상한' },
+    { slug: 'codebook/muic-detach', label: 'MUIC · PC 연결 해제와 데이터 경로' },
     { slug: 'codebook/pdic-timeout', label: 'PDIC · 전원 전환 시간 초과' },
   ] },
   { label: '공통 소스 길잡이', items: [
