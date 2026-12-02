@@ -53,3 +53,5 @@ a56x 배포 소스에서 확인한 범위는 커널의 `battery/capacity`까지�
 **심화 읽기** · [잔량이 계속 80%인데도 변경 알림이 나갈까?](/IFPMIC/codebook/battery-event/)
 
 **IP를 연결해서 읽기** · [FG에서 배터리 전류를 읽는 시점과 단위](/IFPMIC/codebook/charger-fg-current/)
+
+[실험실 · 배터리 전류와 모델 SOC 비교하기](/IFPMIC/lab/fuel-gauge/)

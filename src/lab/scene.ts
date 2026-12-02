@@ -1,7 +1,7 @@
 import type { Sample } from './power';
 
 type Point = [number, number, number];
-export type Probe = 'input' | 'battery';
+export type Probe = 'input' | 'battery' | 'adapter';
 export const initialView = { yaw: -13, tilt: 45 };
 const ink = '#203e45';
 const sys = '#974000';
@@ -17,7 +17,7 @@ function rounded(x: number, y: number, width: number, depth: number, radius: num
 }
 
 // Orthographic projection of a layered assembly. All dimensions use model space.
-export function deviceScene(sample: Sample, yaw = initialView.yaw, tilt = initialView.tilt, probe: Probe = 'input') {
+export function deviceScene(sample: Sample, yaw = initialView.yaw, tilt = initialView.tilt, probe: Probe = 'input', voltages?: { adapter: number; pin: number }) {
   const az = yaw * Math.PI / 180, el = tilt * Math.PI / 180;
   const sin = Math.sin(az), cos = Math.cos(az);
   const project = ([x, y, z]: Point) => [
@@ -92,11 +92,12 @@ export function deviceScene(sample: Sample, yaw = initialView.yaw, tilt = initia
   flow([[-128,0,22],[-83,0,23],[-55,0,30]],sample.inputPower,'#365c78');
   flow([[-28,-12,30],[-28,-43,30],[14,-43,31]],sample.systemPower,sys);
   flow([[-8,9,30],[39,9,30],[55,-3,30],[113,-3,30]],sample.batteryPower,bat);
-  label([-249,-8,27],48,107,'어댑터');
+  if (voltages) label([-218,0,18],58,107,'어댑터 출력',voltages.adapter.toFixed(2)+' V',ink,'middle','adapter');
+  else label([-249,-8,27],48,107,'어댑터');
   label([13,-43,31],310,51,'시스템 부하',sample.systemPower.toFixed(1)+' W',sys);
   label([178,-35,28],529,52,'배터리',sample.batteryPower.toFixed(1)+' W',bat);
   label([-30,12,30],309,308,'충전기');
-  label([-90,0,24],170,276,'입력 핀',sample.inputPower.toFixed(1)+' W','#254e70','middle','input');
-  label([96,-3,31],490,268,'배터리 단자','','#00655c','middle','battery');
+  label([-90,0,24],170,276,'입력 핀',voltages ? voltages.pin.toFixed(2)+' V' : sample.inputPower.toFixed(1)+' W','#254e70','middle','input');
+  label([96,-3,31],490,268,'배터리 단자','','#00655c','middle',voltages ? undefined : 'battery');
   return parts.join('');
 }

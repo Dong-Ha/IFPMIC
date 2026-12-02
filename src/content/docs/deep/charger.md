@@ -72,3 +72,5 @@ BQ25890/2는 이때도 충전전류를 줄인다. 입력전류는 상한 근처�
 [하드웨어 판정 이어 읽기 · Charger · 초기 충전부터 종료와 재충전까지](../charge-completion/)
 
 [실험실에서 시스템 부하를 바꾸고 입력전류와 충전전류 비교하기](/IFPMIC/lab/charger-power-path/)
+
+[실험실 · 케이블 저항과 입력전압 조절 실험](/IFPMIC/lab/cable-ivr/)

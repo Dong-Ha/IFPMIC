@@ -15,5 +15,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <a class="cta" href={base + '/lab/charger-power-path/'}>실험 시작</a>
       </div>
     </article>
+    <div class="lab-followups">
+      <article><h2>케이블 저항과 IVR</h2><p>케이블 양 끝의 전압을 비교하고, 입력전류가 줄어드는 지점을 찾습니다.</p><a class="cta" href={base+'/lab/cable-ivr/'}>케이블 실험 시작</a></article>
+      <article><h2>전류에서 잔량까지</h2><p>같은 전류가 6분 동안 흐를 때 쌓이는 전하량과 모델 SOC를 살펴봅니다.</p><a class="cta" href={base+'/lab/fuel-gauge/'}>FG 실험 시작</a></article>
+    </div>
   </section>
 </BookHome>

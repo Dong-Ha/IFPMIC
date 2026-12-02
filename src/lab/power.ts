@@ -4,13 +4,13 @@ export const efficiency = 0.9;
 export const defaultSettings = { load: 1, inputLimit: 2, chargeTarget: 2 };
 export type Settings = typeof defaultSettings;
 
-export function powerAt(load: number, { inputLimit, chargeTarget }: Settings) {
-  const available = inputVoltage * inputLimit * efficiency;
+export function powerAt(load: number, { inputLimit, chargeTarget }: Settings, pinVoltage = inputVoltage) {
+  const available = pinVoltage * inputLimit * efficiency;
   const systemPower = Math.min(load, available);
   const batteryCurrent = Math.min(chargeTarget, (available - systemPower) / batteryVoltage);
   const batteryPower = batteryCurrent * batteryVoltage;
   const inputPower = (systemPower + batteryPower) / efficiency;
-  const inputCurrent = inputPower / inputVoltage;
+  const inputCurrent = inputPower / pinVoltage;
   return {
     systemPower, batteryPower, inputPower, inputCurrent, batteryCurrent,
     loss: inputPower - systemPower - batteryPower, shortage: load - systemPower,

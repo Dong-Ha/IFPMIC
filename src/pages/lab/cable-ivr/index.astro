@@ -1,0 +1,82 @@
+---
+import BookHome from '../../../layouts/BookHome.astro';
+import LabTransport from '../../../components/LabTransport.astro';
+import { cableAt } from '../../../lab/cable';
+import { deviceScene, initialView } from '../../../lab/scene';
+import '../../../styles/lab.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const initial = cableAt(10);
+const stage = deviceScene(initial.power,initialView.yaw,initialView.tilt,'input',{adapter:5,pin:initial.pin});
+const samples = Array.from({length:51},(_,i)=>cableAt(i));
+const y = (volts:number) => 130 - 106*(volts-4);
+const path = (key:'pin'|'unregulated') => samples.map((s,i)=>(i?'L':'M')+(52+i*9.6)+' '+y(s[key])).join(' ');
+---
+<BookHome title="케이블 저항과 IVR | IFPMIC 실험실" description="케이블 양 끝의 전압을 비교하고 충전기가 입력전류를 줄이는 지점을 찾습니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
+<article class="lab">
+<h1>케이블 저항과 IVR</h1>
+<p class="lab-lede">어댑터 출력은 5 V입니다. 케이블 저항을 올리며 충전기 입력 핀이 4.50 V에 닿는 지점을 찾아보세요.</p>
+<div class="bench"><section class="instrument" aria-label="케이블 양 끝의 측정점">
+<div class="stage"><div class="stage-tools"><span>측정 위치 · 단말 모형</span><div><button id="left" aria-label="왼쪽으로 회전">↶</button><button id="view-reset">기본 시점</button><button id="right" aria-label="오른쪽으로 회전">↷</button></div></div>
+<svg id="device" viewBox="0 0 640 335" role="img" aria-label="어댑터 출력 단자와 충전기 입력 핀을 연결하는 케이블" set:html={stage}></svg>
+<p>모형이나 아래 계기에서 측정점을 선택하세요.</p></div>
+<div class="meters"><button id="meter-adapter" aria-pressed="false"><span>어댑터 출력</span><strong>5.00 V</strong></button><button id="meter-input" aria-pressed="true"><span>충전기 입력 핀</span><strong id="pin">4.80 V</strong></button></div>
+</section><section class="controls"><h2>케이블 조건</h2>
+<div class="control"><label for="r">왕복 저항 <output id="ohms" for="r">0.10 Ω</output></label><input type="range" id="r" min="0" max="50" step="1" value="10" aria-valuetext="0.10 Ω"/><div class="bounds"><span>0 Ω</span><span>0.50 Ω</span></div></div>
+<div class="transport" aria-label="저항 선택">{[10,25,40].map(n=><button data-ohms={n}>{(n/100).toFixed(2)} Ω</button>)}</div>
+<dl class="readouts"><div><dt>입력전류 IIN</dt><dd id="iin">2.00 A</dd></div><div><dt>배터리 전류 IBAT</dt><dd id="ibat">1.660 A</dd></div><div><dt>케이블 손실</dt><dd id="loss">0.40 W</dd></div></dl>
+<p id="status" role="status">입력전류 상한 2 A에 도달했습니다.</p></section></div>
+<section class="timeline"><h2>케이블 저항에 따른 입력 핀 전압</h2>
+<p>실선은 조절 후 전압입니다. 점선은 저항이 커져도 2 A를 계속 흘린다고 가정한 전압입니다.</p>
+<div class="plot-key"><span>2 A 유지 가정</span><span>조절 후 전압</span></div>
+<svg id="curve" class="lab-chart" viewBox="0 0 572 170" role="img" aria-label="0.25 Ω에서 두 곡선이 4.50 V에 도달하며, 그 뒤 실선은 수평이고 점선은 내려갑니다.">
+{[4,4.5,5].map(v=><g><line x1="52" x2="532" y1={y(v)} y2={y(v)} stroke="#aabfba"/><text x="44" y={y(v)+4} text-anchor="end">{v.toFixed(1)} V</text></g>)}
+{[0,.25,.5].map(r=><text x={52+960*r} y="155" text-anchor="middle">{r.toFixed(2)} Ω</text>)}
+<path d={path('pin')} class="measured"/><path d={path('unregulated')} class="assumed"/>
+<line x1="292" x2="292" y1="22" y2="132" class="guide"/><text x="300" y="66">IVR 하한</text>
+<line id="marker" y1="17" y2="132" stroke="#814400"/><circle id="pin-dot" r="4" fill="#007369"/>
+</svg><LabTransport stepLabel="+0.01 Ω"/><p id="compare-volts"></p></section>
+<details class="lab-notes"><summary>케이블 손실과 배터리 전류 계산</summary><p>왕복 저항은 전원선과 귀환선 저항의 합입니다. 입력 핀 전압은 5 V에서 입력전류 × 왕복 저항을 뺀 값입니다. 입력전류 상한은 2 A이고, 입력 핀이 4.50 V에 닿으면 이 전압을 유지하도록 전류를 줄입니다.</p><p>모델의 변환 효율은 90%, 시스템 소비는 2 W, 배터리는 4 V, 충전 목표는 2 A입니다. 충전기 입력 핀에 도착한 전력에서 변환 손실과 시스템 소비를 뺀 뒤 배터리 전압으로 나눕니다. 그래프는 각 저항에서의 정상상태를 그립니다.</p><a href="https://www.ti.com/lit/ds/symlink/bq25890.pdf#page=23">TI BQ25890 · 입력 제한 동작</a></details>
+<a id="to-fg" class="cta" href={base+'/lab/fuel-gauge/?r=10'}>이 케이블의 배터리 전류로 6분 충전하기</a>
+<nav class="reading"><a href={base+'/lab/charger-power-path/'}>앞 실험 · 전력 분배</a><a href={base+'/codebook/charger-ivr/'}>코드북 · IVR 이후의 입력전류 상한</a></nav></article></BookHome>
+<script>
+import { cableAt } from '../../../lab/cable';
+import { deviceScene, initialView, type Probe } from '../../../lab/scene';
+import { bindSceneControls } from '../../../lab/scene-controls';
+import { bindSweep } from '../../../lab/sweep';
+const r = document.querySelector<HTMLInputElement>('#r')!;
+const device = document.querySelector<SVGSVGElement>('#device')!;
+const view = {...initialView};
+let probe: Probe = 'input';
+function scene() {
+  const s = cableAt(r.valueAsNumber);
+  device.innerHTML = deviceScene(s.power,view.yaw,view.tilt,probe,{adapter:5,pin:s.pin});
+}
+function select(next: Probe) {
+  probe = next;
+  for (const id of ['adapter','input']) document.getElementById('meter-'+id)!.setAttribute('aria-pressed',String(probe===id));
+  scene();
+}
+bindSceneControls(device,view,scene,select);
+document.getElementById('meter-input')!.onclick = () => select('input');
+document.getElementById('meter-adapter')!.onclick = () => select('adapter');
+function render() {
+  const n = r.valueAsNumber, s = cableAt(n);
+  const label = (n/100).toFixed(2)+' Ω';
+  const values = {
+    ohms:label,pin:s.pin.toFixed(2)+' V',iin:s.power.inputCurrent.toFixed(2)+' A',ibat:s.power.batteryCurrent.toFixed(3)+' A',
+    loss:s.cableLoss.toFixed(2)+' W',status:n<25?'입력전류 상한 2 A에 도달했습니다.':n===25?'입력전류 상한과 IVR 하한에 동시에 닿았습니다.':'IVR이 입력전류를 줄여 입력 핀을 4.50 V로 유지합니다.',
+    'compare-volts':'2 A 유지 가정 '+s.unregulated.toFixed(2)+' V · 조절 후 '+s.pin.toFixed(2)+' V',
+  };
+  for (const [id,value] of Object.entries(values)) document.getElementById(id)!.textContent=value;
+  r.setAttribute('aria-valuetext',label);
+  const x=String(52+9.6*n), marker=document.getElementById('marker')!, dot=document.getElementById('pin-dot')!;
+  marker.setAttribute('x1',x); marker.setAttribute('x2',x);
+  dot.setAttribute('cx',x); dot.setAttribute('cy',String(130-106*(s.pin-4)));
+  const next = document.querySelector<HTMLAnchorElement>('#to-fg')!;
+  const url = new URL(next.href); url.searchParams.set('r',String(n)); next.href=url.href;
+  scene();
+}
+const seek = bindSweep(r,5,render);
+for(const b of document.querySelectorAll<HTMLButtonElement>('[data-ohms]')) b.onclick=()=>seek(Number(b.dataset.ohms));
+seek(r.valueAsNumber);
+</script>

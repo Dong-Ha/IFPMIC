@@ -70,3 +70,22 @@
   .lab button:focus-visible { outline-offset:-3px; }
   #plot text { font-size:14px; }
 }
+
+.readouts { margin:1em 0; font-variant-numeric:tabular-nums; }
+.readouts div { display:flex; justify-content:space-between; gap:.75em; padding:.55em 0; border-bottom:1px solid #d4dfd8; }
+.readouts dd { margin:0; font-weight:700; }
+.lab-chart,.cell { display:block; width:100%; max-height:280px; }
+.lab-chart text { font:13px system-ui,sans-serif; fill:#3b5354; }
+.lab-chart .measured { fill:none; stroke:#007369; stroke-width:4; }
+.lab-chart .assumed { fill:none; stroke:#355a7d; stroke-width:2.5; stroke-dasharray:7 4; }
+.lab-chart .guide { stroke:#8d9692; stroke-dasharray:3 3; }
+.gauge-stage { padding-bottom:.5rem; }
+.cell { margin-block:1rem; }
+.cell .probe { cursor:pointer; font-weight:650; }
+.field { display:grid; gap:.4rem; font-weight:650; }
+.field select { max-width:100%; padding:.55rem; font:inherit; background:white; color:inherit; border:1px solid #a4b8b3; border-radius:5px; }
+.controls details { margin-bottom:.8em; }
+.lab #amps { font-size:clamp(1.15rem,3vw,2rem); }
+.lab-followups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:1.4rem; margin:2rem 0; }
+.lab-followups article { border-top:2px solid #6d938a; padding:.9rem .2rem; }
+.lab-followups p { line-height:1.6; }
