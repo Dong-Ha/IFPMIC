@@ -1,0 +1,88 @@
+---
+import BookHome from '../../../layouts/BookHome.astro';
+import { senseMilliohms } from '../../../lab/shunt';
+import '../../../styles/lab.css';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<BookHome title="배터리 전류를 읽는 두 감지선 | IFPMIC 실험실" description="3D 보드에서 검출 저항과 연료 게이지의 두 감지선을 따라가며 충전·방전에 따른 전압차를 비교합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
+<article class="lab sense">
+  <h1>배터리 전류를 읽는 두 감지선</h1>
+  <p class="lab-lede">충전과 방전을 번갈아 선택해 보세요. 굵은 배선의 전류가 방향을 바꿀 때, 연료 게이지(FG)가 두 단자에서 읽는 전압차는 어떻게 달라질까요?</p>
+  <div class="bench">
+    <section class="instrument" aria-label="배터리 양극 쪽 전류 측정 보드">
+      <div id="board"><div class="key"><span>전류 경로</span><span>A 감지선</span><span>B 감지선</span></div><p id="loading" role="status">3D 보드를 불러오는 중입니다.</p></div>
+      <div class="views" role="group" aria-label="관찰 시점"><button data-view="all" aria-pressed="true">보드 전체</button><button data-view="shunt" aria-pressed="false">검출 저항</button><button data-view="inputs" aria-pressed="false">FG 입력</button></div>
+      <p class="hint">드래그로 회전하고 휠이나 두 손가락으로 확대할 수 있습니다. CELL은 배터리, SYS는 시스템 쪽입니다.</p>
+    </section>
+    <section class="controls"><h2>배터리 전류</h2>
+      <div class="transport" role="group" aria-label="전류 조건"><button data-amps="1" aria-pressed="true">1 A 충전</button><button data-amps="0" aria-pressed="false">전류 0</button><button data-amps="-1" aria-pressed="false">1 A 방전</button></div>
+      <div class="control"><label for="amps">설정 전류 <output id="setting" for="amps">+1.0 A</output></label><input type="range" id="amps" min="-2" max="2" value="1" step="0.1"/><div class="bounds"><span>−2 A · 방전</span><span>+2 A · 충전</span></div></div>
+      <dl class="readouts"><div><dt>전압차 (B − A)</dt><dd id="mv">+10 mV</dd></div><div><dt>FG가 환산한 전류</dt><dd id="measured">+1.0 A</dd></div></dl>
+      <p id="direction" role="status">시스템 쪽 B에서 배터리 쪽 A로 전류가 흐릅니다.</p>
+    </section>
+  </div>
+  <section class="timeline"><h2>감지선 따라가기</h2>
+    <div class="transport" role="group" aria-label="강조할 감지선"><button data-tap="both" aria-pressed="true">두 선 함께</button><button data-tap="A" aria-pressed="false">A · 배터리 쪽</button><button data-tap="B" aria-pressed="false">B · 시스템 쪽</button></div>
+    <p id="tap-note" role="status">두 가는 선은 저항 양끝을 FG의 두 입력에 각각 연결합니다. 충전과 방전이 바뀌어도 감지선의 연결은 그대로입니다.</p>
+  </section>
+  <details class="lab-notes"><summary>왜 방전하면 음수가 될까요?</summary><p>이 실험은 배터리 양극 쪽에 둔 {senseMilliohms} mΩ 저항을 사용합니다. FG는 시스템 쪽 B의 전압에서 배터리 쪽 A의 전압을 빼고, 그 차이를 저항값으로 나누어 전류를 구합니다. 충전할 때는 B가 더 높고, 방전할 때는 A가 더 높습니다. 1 A로 방전하면 전압차는 −10 mV, 환산 전류는 −1 A입니다.</p>
+    <p>화살표는 배터리를 드나드는 전류의 방향입니다. 두 감지선은 저항 단자의 전압을 읽습니다. 보드에는 이 경로를 관찰하는 데 필요한 부품을 표시했습니다.</p>
+    <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/MAX17260.pdf">ADI MAX17260 · 검출 저항과 감지선 배치</a></details>
+  <nav class="reading"><a id="to-gauge" href={base+'/lab/fuel-gauge/?amps=1'}>이 전류로 6분간 잔량 변화 보기</a><a href={base+'/deep/fuel-gauge/'}>핸드북 · 검출 저항과 켈빈 연결</a></nav>
+  <noscript>전류 조건과 3D 시점을 바꾸려면 JavaScript를 켜세요.</noscript>
+</article></BookHome>
+<style>
+  #board { position:relative;height:clamp(320px,41vw,460px);background:#142b2d;overflow:hidden; }
+  #board :global(canvas) { display:block;width:100%;height:100%;touch-action:none; }
+  .key { position:absolute;top:.75rem;left:.8rem;display:flex;gap:.75rem;pointer-events:none;background:#142b2de8;color:#fff;padding:.35rem .5rem;font-size:.76rem; }
+  .key span::before { content:'';display:inline-block;width:.8rem;margin:0 .24rem .16rem 0;border-top:4px solid #f0b165; }
+  .key span:nth-child(2)::before { border-top:2px solid #73eee3; }.key span:nth-child(3)::before {border-top:2px solid #e3aaff;}
+  #loading { position:absolute;bottom:.8rem;left:.8rem;right:.8rem;color:#fff; }
+  .views { display:flex;gap:.4rem;flex-wrap:wrap;padding:.75rem .85rem 0; }
+  .views button { padding:.4rem .65rem; }.sense button[aria-pressed=true]{background:#225e52;color:white;}
+  .hint { margin:.6rem .85rem .9rem;font-size:.82rem;line-height:1.5;color:#526660; }
+  #direction {line-height:1.65;}
+</style>
+<script>
+import {senseReading} from '../../../lab/shunt';
+type Model=ReturnType<typeof import('../../../lab/fg-sense.js')['mountSense']>;
+let model:Model|undefined;
+let tap='both',view='all';
+const byId=(id:string)=>document.getElementById(id)!;
+const slider=byId('amps') as HTMLInputElement;
+const presets=document.querySelectorAll<HTMLButtonElement>('[data-amps]');
+const taps=document.querySelectorAll<HTMLButtonElement>('[data-tap]');
+const views=document.querySelectorAll<HTMLButtonElement>('[data-view]');
+const signed=(n:number,digits:number)=>(n<0?'−':n>0?'+':'')+Math.abs(n).toFixed(digits);
+function render(){
+  const amps=slider.valueAsNumber, result=senseReading(amps);
+  const display=signed(amps,1)+' A';
+  byId('setting').textContent=display;slider.setAttribute('aria-valuetext',display);
+  byId('mv').textContent=signed(result.millivolts,0)+' mV';
+  byId('measured').textContent=signed(result.measuredAmps,1)+' A';
+  byId('direction').textContent=amps>0?'충전 중입니다. 시스템 쪽 B에서 배터리 쪽 A로 전류가 흐릅니다.':amps<0?'방전 중입니다. 배터리 쪽 A에서 시스템 쪽 B로 전류가 흐릅니다.':'전류가 0 A이므로 두 단자의 전압이 같습니다.';
+  for(const p of presets)p.setAttribute('aria-pressed',String(amps===Number(p.dataset.amps)));
+  const link=byId('to-gauge') as HTMLAnchorElement;
+  const url=new URL(link.href);url.searchParams.set('amps',String(amps));link.href=url.href;
+  model?.update(amps,tap);
+}
+function aim(next:string){
+  view=next;model?.aim(view);
+  for(const b of views)b.setAttribute('aria-pressed',String(b.dataset.view===view));
+}
+for(const p of presets)p.onclick=()=>{slider.value=p.dataset.amps!;render();};
+slider.oninput=render;
+for(const b of views)b.onclick=()=>aim(b.dataset.view!);
+for(const b of taps)b.onclick=()=>{
+  tap=b.dataset.tap!;
+  for(const t of taps)t.setAttribute('aria-pressed',String(t===b));
+  byId('tap-note').textContent=tap==='A'?'A 감지선은 배터리 쪽 저항 단자에서 출발해 FG 입력까지 이어집니다.':tap==='B'?'B 감지선은 시스템 쪽 저항 단자에서 출발해 FG의 다른 입력까지 이어집니다.':'두 가는 선은 저항 양끝을 FG의 두 입력에 각각 연결합니다. 충전과 방전이 바뀌어도 감지선의 연결은 그대로입니다.';
+  aim('inputs');render();
+};
+async function init(){
+  try{const {mountSense}=await import('../../../lab/fg-sense.js');model=mountSense(byId('board'));aim(view);byId('loading').hidden=true;}
+  catch{byId('loading').textContent='3D 보드를 표시할 수 없습니다. 전류 조건과 측정값은 아래에서 비교할 수 있습니다.';for(const b of views)b.disabled=true;}
+  render();
+}
+init();
+</script>
