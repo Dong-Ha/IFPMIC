@@ -39,3 +39,8 @@ footer { margin-top:48px; padding-block:20px; color:#51655c;font-size:.84rem }
   .bar { width: 96%; }
   .home-links { gap: .5rem; font-size: .8rem; }
 }
+
+@media (max-width: 34rem) {
+  .bar { height: auto; min-height: 58px; flex-wrap: wrap; gap: 0 1rem; padding-block: .25rem; }
+  .home-links { margin-left: auto; }
+}

@@ -1,0 +1,19 @@
+---
+import BookHome from '../../layouts/BookHome.astro';
+import { defaultSettings, powerAt } from '../../lab/power';
+import { deviceScene } from '../../lab/scene';
+import '../../styles/lab.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<BookHome title="IFPMIC 실험실" description="단말을 직접 조작하며 전력 경로와 측정값을 비교하는 실험실" menuLabel="실험 목록">
+  <section id="chapters" class="lab-index">
+    <h1>IFPMIC 실험실</h1>
+    <article class="lab-cover">
+      <div class="cover-scene" aria-hidden="true"><svg viewBox="0 0 640 340" set:html={deviceScene(powerAt(5, defaultSettings))} /></div>
+      <div class="cover-copy"><p>Charger · 전력 분배</p><h2>시스템 부하를 올리면 충전전류는 어떻게 될까?</h2>
+        <p>단말의 부하를 바꾸고 충전기 입력 핀과 배터리 단자에서 흐르는 전류를 비교해 보세요.</p>
+        <a class="cta" href={base + '/lab/charger-power-path/'}>실험 시작</a>
+      </div>
+    </article>
+  </section>
+</BookHome>

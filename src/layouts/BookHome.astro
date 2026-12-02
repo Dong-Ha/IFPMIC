@@ -1,8 +1,8 @@
 ---
 import BookTabs from '../components/BookTabs.astro';
 import '../styles/home.css';
-interface Props { title: string; description: string; }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; menuHref?: string; menuLabel?: string; }
+const { title, description, menuHref = "#chapters", menuLabel = "목차" } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <!doctype html>
@@ -12,7 +12,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <div class="wrap bar">
     <BookTabs />
     <nav class="home-links" aria-label="주요 메뉴">
-      <a href="#chapters">목차</a>
+      <a href={menuHref}>{menuLabel}</a>
       <a href="https://github.com/Dong-Ha/IFPMIC">GitHub</a>
     </nav>
   </div>

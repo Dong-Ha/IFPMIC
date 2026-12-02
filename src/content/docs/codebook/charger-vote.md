@@ -23,3 +23,5 @@ description: a56x 보드의 9 V 어댑터 설정을 읽고, 입력전류 상한�
 입력 쪽에서 결정된 상한은 `set_input_current()`가 전달한다(**741–752행**). 배터리 쪽에서 결정된 목표는 `set_charging_current()`의 유선 충전 분기가 전달한다(**698–709행**). 일반 메인 충전 경로에서 S2MF301 드라이버는 각 요청을 레지스터 필드값으로 변환한다. 입력전류 상한은 CHG_CTRL2에, 충전전류 목표는 CHG_CTRL12에 쓴다. [Charger 기본 장 · 요청값을 레지스터에 쓰는 과정](/IFPMIC/codebook/charger/)
 
 충전 중 입력전압이 떨어지면 칩 드라이버가 입력전류 상한을 다시 낮출 수 있다. 그때 입력 쪽에서 바뀐 값과 배터리 쪽에서 측정한 전류는 서로 다른 경로에서 확인한다. [IVR 이후의 입력전류 상한](/IFPMIC/codebook/charger-ivr/) · [FG에서 배터리 전류 읽기](/IFPMIC/codebook/charger-fg-current/)
+
+[실험실에서 시스템 부하를 바꾸고 입력전류와 충전전류 비교하기](/IFPMIC/lab/charger-power-path/)
