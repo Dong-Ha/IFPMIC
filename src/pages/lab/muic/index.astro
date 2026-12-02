@@ -1,0 +1,156 @@
+---
+import BookHome from '../../../layouts/BookHome.astro';
+import '../../../styles/lab.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<BookHome title="MUIC · PC 연결과 데이터 스위치 | IFPMIC 실험실" description="PC와 충전 전용 포트를 연결해 포트 검출, 연결 기록, USB 스위치 선택을 한 사건씩 비교합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
+<article class="lab" id="muic">
+  <h1>PC 연결과 데이터 스위치</h1>
+  <p class="lab-lede">PC와 충전기 모두 5 V를 공급합니다. 같은 케이블을 꽂고 D+·D−가 언제 단말의 USB 회로로 이어지는지 살펴보세요.</p>
+  <div class="bench">
+    <section class="instrument" aria-label="단말 내부와 측정값">
+      <div class="stage">
+        <div class="stage-tools"><span>단말 내부 · MUIC 확대</span><button id="view" aria-pressed="false">위에서 보기</button></div>
+        <div class="model">
+          <div class="board">
+            <svg viewBox="0 0 520 240" role="img" aria-labelledby="scene-title">
+              <title id="scene-title">케이블 분리, VBUS 0 V, USB 스위치 OPEN</title>
+              <rect x="125" y="25" width="384" height="203" rx="17" fill="#526b68"/>
+              <rect x="125" y="19" width="384" height="203" rx="17" fill="#2a514e" stroke="#193b39" stroke-width="4"/>
+              <g fill="#b1c6b7">{[[140,33],[493,33],[140,208],[493,208]].map(([x,y])=><circle cx={x} cy={y} r="3"/>)}</g>
+              <g stroke="#9cb1ab" stroke-width="3">
+                {[204,223,242,261,280,299,318,337].map(x=><path d={'M'+x+' 78 v10 M'+x+' 191 v9'}/>)}
+              </g>
+              <rect x="181" y="87" width="175" height="112" rx="7" fill="#132d30"/>
+              <rect x="181" y="81" width="175" height="112" rx="7" fill="#153735" stroke="#98b4a4"/>
+              <text x="193" y="104">MUIC · 스위치</text>
+              <rect x="397" y="99" width="87" height="88" rx="7" fill="#284343"/>
+              <rect x="397" y="93" width="87" height="88" rx="7" fill="#526d6e" stroke="#b4c5c2"/>
+              <text x="440" y="131" text-anchor="middle">AP</text><text x="440" y="155" text-anchor="middle">USB</text>
+              <path d="M115 64 H375" class="rail"/><text x="383" y="71">VBUS</text>
+              <g class="traces" fill="none" stroke-width="4" stroke-linecap="round">
+                {[127,157].map(y=><g><path d={'M115 '+y+' H244'}/><path d={'M306 '+y+' H396'}/><circle cx="244" cy={y} r="4"/><circle cx="306" cy={y} r="4"/></g>)}
+                <path id="blade-plus" d="M244 127 L300 110"/><path id="blade-minus" d="M244 157 L300 140"/>
+              </g>
+              <text x="146" y="121">D+</text><text x="146" y="153">D−</text>
+              <text id="source-label" x="62" y="33" text-anchor="middle" class="plug-label">PC · SDP</text>
+              <g id="plug"><rect x="24" y="48" width="65" height="127" rx="10" fill="#d4dedc" stroke="#566f70" stroke-width="3"/>
+              <rect x="88" y="54" width="28" height="115" rx="4" fill="#acbfbd" stroke="#566f70"/>
+              {[64,127,157].map(y=><path d={'M93 '+y+' h20'} stroke="#886c46" stroke-width="4"/>)}
+              <text x="55" y="105" text-anchor="middle" class="plug-label">USB</text></g>
+            </svg>
+          </div>
+        </div>
+        <p id="scene-note">케이블을 연결하면 VBUS에 전압이 걸립니다.</p>
+      </div>
+      <dl class="indicators"><div><dt>VBUS</dt><dd id="volts">0 V</dd></div><div><dt>연결 기록</dt><dd id="record">NONE</dd></div><div><dt>스위치</dt><dd id="route">OPEN</dd></div></dl>
+    </section>
+    <section class="controls"><h2>케이블 조작</h2>
+      <label class="field" for="port">연결할 포트<select id="port"><option value="SDP">PC 일반 USB 포트 (SDP)</option><option value="DCP">충전 전용 포트 (DCP)</option></select></label>
+      <div class="transport"><button id="connect">케이블 연결</button><button id="remove" disabled>분리</button></div>
+      <div class="transport"><button id="step" disabled>한 단계</button><button id="play" disabled>재생</button><button id="reset">처음부터</button></div>
+      <p role="status" id="current">PC를 선택한 상태입니다. 케이블을 연결한 뒤 ‘한 단계’를 눌러 보세요.</p>
+    </section>
+  </div>
+  <section class="timeline"><h2>사건 기록</h2><p>한 행은 한 사건입니다. 케이블을 뽑은 순간과 드라이버가 분리를 처리한 순간을 비교해 보세요.</p>
+    <table class="compare"><thead><tr><th scope="col">사건</th><th scope="col">연결 기록</th><th scope="col">스위치</th></tr></thead><tbody id="history"><tr><td>케이블 분리 상태</td><td>NONE</td><td>OPEN</td></tr></tbody></table>
+  </section>
+  <details class="lab-notes"><summary>BC1.2 검출 과정 자세히 보기</summary>
+    <p>VBUS는 전원이 연결됐다는 단서입니다. BC1.2 검출 회로는 데이터선 D+와 D−에 시험 신호를 걸고 반대쪽 선의 전압을 읽어 포트 종류를 판별합니다.</p>
+    <ol><li>데이터 접촉 확인을 지원하는 칩은 데이터 핀이 맞닿았는지 먼저 살핍니다.</li><li>1차 검출에서는 D+에 시험 전압을 걸고 D−를 읽습니다. 이 응답으로 일반 USB 포트(SDP)와 충전 포트 후보를 가릅니다.</li><li>충전 포트 후보이면 D−에 시험 전압을 걸고 D+를 읽는 2차 검출로, 충전과 데이터를 지원하는 CDP와 충전 전용 DCP를 구별합니다.</li></ol>
+    <p>여기서 OPEN은 커넥터와 AP 사이의 USB 데이터 스위치가 열려 있다는 뜻입니다. MUIC의 검출 회로는 이 상태에서도 D+와 D−를 감지할 수 있습니다.</p>
+    <a href="https://www.ti.com/lit/an/slva665/slva665.pdf#page=6">TI SLVA665 · 검출 회로와 순서</a>
+  </details>
+  <details class="lab-notes"><summary>S2MF301 드라이버에서 확인할 곳</summary>
+    <p><code>DEVICE_TYP1</code>은 칩의 검출 결과, <code>attached_dev</code>는 기록된 연결 종류, <code>MANUAL_SW_CTRL</code>은 D+·D− 스위치 설정을 보여 줍니다. 일반 USB 분리 처리에서는 연결 기록을 NONE으로 바꾼 뒤 OPEN을 요청합니다.</p>
+    <p>화면은 데이터 가능한 케이블과 정상적인 AP 경로를 가정한 사건 순서 모형입니다. 검출 도중 분리하면 이전 연결의 지연 결과를 무시합니다. 단계 간격은 학습용이며 USB 장치 열거는 데이터 경로가 연결된 뒤 호스트와 단말 USB 컨트롤러가 수행합니다.</p>
+  </details>
+  <nav class="reading"><a href={base+'/deep/muic/'}>핸드북 · 포트 검출</a><a href={base+'/codebook/muic/'}>코드북 · USB 경로 선택</a><a href={base+'/codebook/muic-detach/'}>코드북 · PC 분리</a></nav>
+</article></BookHome>
+<style>
+  .model { perspective:650px; padding:1.8rem .8rem; overflow:hidden; }
+  .board { transform:rotateX(21deg) rotateY(-7deg); transform-origin:center; transition:transform .2s; filter:drop-shadow(2px 5px 0 #889e96); }
+  .board.flat { transform:none; filter:none; }
+  .board svg { display:block; width:100%; }
+  .board text { font:650 16px system-ui,sans-serif; fill:#eff5e8; }
+  .board .plug-label { fill:#284e50; }
+  .rail,.traces { stroke:#91a4a0; }
+  .rail { stroke-width:5; }
+  .powered .rail { stroke:#ffcb72; }
+  .usb .traces { stroke:#7fe2ca; }
+  #plug { transform:translateX(-21px); }
+  .powered #plug { transform:none; }
+  .indicators { display:grid; grid-template-columns:repeat(3,1fr); margin:0; background:#f2f6f2; }
+  .indicators div { padding:.85rem; }
+  .indicators dt { font-size:.85rem; }
+  .indicators dd { margin:.2rem 0 0; font-size:clamp(1.15rem,3vw,1.9rem); font-weight:700; }
+  #muic .controls h2 { margin-bottom:1rem; }
+  #muic .controls button:disabled { opacity:.45; }
+  #muic .compare td:first-child { text-align:left; }
+  #muic #step:enabled { color:white; background:#205d50; }
+  #muic .compare tbody tr:last-child { background:#eaf1ec; }
+  #current { line-height:1.6; }
+  @media(prefers-reduced-motion:reduce){ .board { transition:none; } }
+</style>
+<script>
+import { attach, detach, advance, canAttach, unplugged, type Muic, type Port } from '../../../lab/muic';
+const node = (id:string) => document.getElementById(id)!;
+const button = (id:string) => document.querySelector<HTMLButtonElement>('#'+id)!;
+const port = document.querySelector<HTMLSelectElement>('#port')!;
+const board = document.querySelector<HTMLElement>('.board')!;
+let state = unplugged();
+let timer: ReturnType<typeof setInterval> | undefined;
+function pause() {
+  clearInterval(timer);
+  timer = undefined;
+  button('play').textContent = '재생';
+}
+function render(next: Muic, append = true) {
+  state = next;
+  const record = state.record === 'SDP' ? 'USB' : state.record === 'DCP' ? '충전기' : 'NONE';
+  const route = state.usb ? 'USB' : 'OPEN';
+  const vbus = state.port ? '5 V' : '0 V';
+  node('volts').textContent = vbus;
+  node('record').textContent = record;
+  node('route').textContent = route;
+  board.classList.toggle('powered',!!state.port);
+  board.classList.toggle('usb',state.usb);
+  node('blade-plus').setAttribute('d',state.usb ? 'M244 127 H306' : 'M244 127 L300 110');
+  node('blade-minus').setAttribute('d',state.usb ? 'M244 157 H306' : 'M244 157 L300 140');
+  node('scene-title').textContent = state.event+' · VBUS '+vbus+' · 스위치 '+route;
+  node('current').textContent = state.event;
+  node('scene-note').textContent = state.port
+    ? (state.usb ? 'D+와 D−가 AP의 USB 회로로 이어졌습니다.' : 'AP로 가는 데이터 스위치의 두 접점이 열려 있습니다.')
+    : (state.usb ? '외부 접점은 끊겼고 칩 내부 스위치는 아직 USB 설정입니다.' : '외부 데이터 접점이 분리돼 있습니다.');
+  button('connect').disabled = !canAttach(state);
+  port.disabled = !canAttach(state);
+  button('remove').disabled = !state.port;
+  button('step').disabled = button('play').disabled = !state.pending.length;
+  if (!state.pending.length) pause();
+  if (append) {
+    const row = document.createElement('tr');
+    for (const value of [state.event,record,route]) row.insertCell().textContent=value;
+    node('history').appendChild(row);
+  }
+}
+port.onchange = () => {
+  const pc = port.value === 'SDP';
+  node('source-label').textContent = pc ? 'PC · SDP' : '충전기 · DCP';
+  node('current').textContent = (pc ? 'PC 일반 포트' : '충전 전용 포트')+'를 선택했습니다. 케이블을 연결하세요.';
+};
+button('connect').onclick = () => { pause(); render(attach(state,port.value as Port)); };
+button('remove').onclick = () => { pause(); render(detach(state)); };
+button('step').onclick = () => { pause(); render(advance(state)); };
+button('play').onclick = () => {
+  if (timer !== undefined) { pause(); return; }
+  button('play').textContent='일시정지';
+  timer=setInterval(()=>render(advance(state)),1100);
+};
+button('reset').onclick = () => { pause(); node('history').replaceChildren(); render(unplugged()); };
+button('view').onclick = () => {
+  const flat=board.classList.toggle('flat');
+  button('view').setAttribute('aria-pressed',String(flat));
+  button('view').textContent=flat?'입체 시점':'위에서 보기';
+};
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
+</script>

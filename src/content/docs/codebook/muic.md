@@ -35,3 +35,5 @@ sidebar:
 **심화 읽기** · [PC에서 케이블을 뽑으면 USB 신호선은 어떻게 될까?](/IFPMIC/codebook/muic-detach/)
 
 **IP를 연결해서 읽기** · [PC 연결 판정이 배터리의 충전 정책에 도달하는 과정](/IFPMIC/codebook/pc-charge-policy/)
+
+[실험실 · PC 연결과 분리를 한 단계씩 관찰하기](/IFPMIC/lab/muic/)
