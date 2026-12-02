@@ -1,0 +1,180 @@
+---
+import BookHome from '../../../layouts/BookHome.astro';
+import { pdSteps } from '../../../lab/pdic';
+import '../../../styles/lab.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const logRows = [
+  { phase:'전환 대기 진입', normal:'usbpd_policy_snk_transition_sink', timeout:'usbpd_policy_snk_transition_sink', kind:'함수 진입 로그', read:'두 열의 첫 줄은 같습니다. 단말이 Accept를 처리한 뒤 전원 전환 대기에 들어갔다는 단서입니다. 이 함수는 진입을 기록한 뒤 타이머를 시작합니다.', lines:'1386행, 1433–1440행' },
+  { phase:'대기를 끝낸 조건', normal:'MSG_PSRDY', timeout:'ms >= tPSTransition', kind:'소스 분기', read:'왼쪽은 정책이 PS_RDY를 확인한 경우입니다. 오른쪽은 케이블 연결이 유지되고 리셋이나 다른 선행 메시지 분기를 타지 않은 채 대기 시간이 만료된 경우입니다. 이 조건식은 소스에서 확인할 수 있습니다. 기본 로그에는 이 줄이 출력되지 않습니다.', lines:'1443–1462행' },
+  { phase:'다음 상태 진입', normal:'usbpd_policy_snk_ready, UFP, PD3.0', timeout:'usbpd_policy_snk_hard_reset', kind:'함수 진입 로그', read:'왼쪽은 Ready, 오른쪽은 Hard Reset 처리에 진입했습니다. 이 드라이버는 전환 대기 중 MSG_GET_SNK_CAP를 받아도 Hard Reset을 선택합니다. 실제 로그에서 오른쪽 함수명만 보이면 원인은 아직 미확정입니다.', lines:'1453–1468행, 1487–1491행, 1704–1709행' },
+];
+---
+<BookHome title="PDIC · 5 V에서 9 V로 바뀌는 순간 | IFPMIC 실험실" description="고정 전원 재협상의 메시지와 VBUS 전압을 비교하고, 정상 전환과 타임아웃의 드라이버 로그를 읽습니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
+<article class="lab pd">
+<h1>5 V에서 9 V로 바뀌는 순간</h1>
+<p class="lab-lede">어댑터가 9 V 요청을 수락하면 단말은 언제부터 새 전원을 쓸 수 있을까요?</p>
+<div class="tabbar" role="tablist" aria-label="PDIC 실험">
+  <button role="tab" id="tab-sim" aria-selected="true" aria-controls="sim">기본 실험</button>
+  <button role="tab" id="tab-logs" aria-selected="false" aria-controls="logs" tabindex="-1">더 알아보기</button>
+</div>
+<section id="sim" role="tabpanel" aria-labelledby="tab-sim">
+  <div class="bench">
+    <section class="instrument monitor">
+      <h2>PD 메시지와 전원선</h2>
+      <p>단계를 선택해 구성 채널(CC)의 메시지와 같은 시점의 전원선(VBUS) 전압을 비교해 보세요.</p>
+      <div class="stages" id="events" aria-label="관찰 단계">{pdSteps('normal').map((s,i)=><button data-index={i} aria-pressed={i===0}>{s.label}</button>)}</div>
+      <svg viewBox="0 0 480 160" role="img" aria-labelledby="plot-title" class="lab-chart"><title id="plot-title">교육용 VBUS 전압 변화</title>
+        {[5,7,9].map(v=><g><line x1="48" x2="450" y1={124-(v-5)*25} y2={124-(v-5)*25} stroke="#b7c9c3"/><text x="37" y={128-(v-5)*25} text-anchor="end">{v} V</text></g>)}
+        {[0,2,4,6,8].map(t=><text x={48+50*t} y="148" text-anchor="middle">{t}</text>)}
+        <path id="wave" fill="none" stroke="#137564" stroke-width="4"/><line id="cursor" y1="14" y2="129" stroke="#844918" stroke-dasharray="4 3"/><circle id="sample" r="5" fill="#844918"/>
+      </svg>
+      <small>가로축은 교육용 상대 시간입니다. 선은 전압 변화를 단순화한 모형입니다.</small>
+    </section>
+    <section class="controls"><h2>재협상 조건</h2>
+      <label class="field">어댑터가 제시한 고정 전압<select id="offers"><option value="nine">5 V와 9 V</option><option value="five">5 V만 지원</option></select></label>
+      <label class="field">9 V 요청에 대한 응답<select id="scenario"><option value="normal">정상 수락</option><option value="reject">요청 거절</option><option value="delayed">전환 완료 지연</option></select></label>
+      <dl class="readouts"><div><dt>현재 단계</dt><dd id="phase">기존 계약</dd></div><div><dt>VBUS</dt><dd id="volts">5 V</dd></div><div><dt>단말 상태</dt><dd id="state">5 V 공급 중</dd></div></dl>
+      <div class="transport"><button id="back" disabled>이전 단계</button><button id="next">다음 단계</button><button id="play">재생</button></div>
+      <p id="note" role="status">{pdSteps('normal')[0].note}</p>
+    </section>
+  </div>
+  <nav class="reading"><a href={base+'/waves/pdic/'}>핸드북 · PD 메시지와 VBUS 파형</a><a href="https://www.ti.com/lit/eb/slyy228/slyy228.pdf#page=21">TI · 고정 전원 협상 과정</a></nav>
+</section>
+<section id="logs" role="tabpanel" aria-labelledby="tab-logs" hidden>
+  <h2>PS_RDY를 기다리다 멈춘 로그 읽기</h2>
+  <p>같은 9 V 요청을 수락한 뒤, 단말이 어느 줄에서 다른 경로로 가는지 비교해 보세요. S2MF301 소스의 출력 형식으로 재구성한 예시입니다. 가운데 단계는 로그 사이에서 실행되는 코드입니다.</p>
+  <table class="compare traces"><caption>단말(Sink)에서 본 전환 대기</caption>
+    <thead><tr><th scope="col">단계 선택</th><th scope="col">정상 전환</th><th scope="col">타임아웃</th></tr></thead>
+    <tbody>{logRows.map((r,i)=><tr><th scope="row"><button class="inspect" data-row={i} aria-pressed={i===0}>{r.phase}</button><small>{r.kind}</small></th><td><code>{r.normal}</code></td><td><code>{r.timeout}</code></td></tr>)}</tbody>
+  </table>
+  <div class="annotation" aria-live="polite">{logRows.map((r,i)=><div data-reading={i} hidden={i!==0}><strong>{r.phase}</strong><p>{r.read}</p><small>usbpd_policy.c · {r.lines}</small></div>)}</div>
+  <details class="lab-notes"><summary>실제 로그에서 타임아웃을 어떻게 확인하나요?</summary>
+    <p><code>usbpd_policy_snk_transition_sink</code>를 찾고, 같은 연결에서 다음에 기록된 정책 상태를 확인하세요. <code>usbpd_policy_snk_hard_reset</code> 진입과 그 뒤의 <code>time out sec</code> 출력은 이 함수 안에서 남깁니다. 두 출력만으로 어떤 분기가 이 함수를 호출했는지는 알 수 없습니다.</p>
+    <p>타임아웃을 확인하려면 <code>ms &gt;= tPSTransition</code> 분기를 지났다는 추적 기록이 필요합니다. 단말이 PS_RDY를 처리했는지, 어댑터가 CC에서 실제로 보냈는지, VBUS가 목표 전압에 도달했는지는 각각 정책 기록, PD 분석기, 전압 파형에서 확인합니다.</p>
+  </details>
+  <nav class="reading"><a href={base+'/codebook/pdic-timeout/'}>코드북 · PS_RDY 대기와 타임아웃 분기</a></nav>
+</section>
+<noscript>실험을 조작하거나 로그 탭을 열려면 브라우저에서 JavaScript를 켜세요.</noscript>
+</article></BookHome>
+<style>
+  .tabbar,.stages { display:flex; flex-wrap:wrap; gap:.4rem; }
+  .tabbar { border-bottom:1px solid #b9ccc5; margin-bottom:1.4rem; }
+  .tabbar button,.stages :global(button),.inspect { padding:.55rem .75rem; }
+  .tabbar button { border:0; border-radius:0; }
+  .tabbar [aria-selected=true] { box-shadow:inset 0 -3px #23695b; color:#145648; font-weight:bold; }
+  .pd .monitor { padding:clamp(1rem,3vw,2rem); background:#edf4f0; }
+  .stages { margin:1rem 0; }
+  .pd :global(.stages button[aria-pressed=true]),.inspect[aria-pressed=true] { background:#215d50; color:white; }
+  .pd p { line-height:1.65; }
+  .field { margin:.8rem 0; }
+  .traces { table-layout:fixed; }
+  .traces td,.traces th { text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+  .traces th:first-child { width:25%; }
+  .traces small { display:block; margin:.35rem 0; }
+  .traces tr:has(.inspect[aria-pressed=true]) { background:#edf4f0; }
+  .annotation { background:#eef5f1; padding:1rem; border-left:3px solid #387567; margin-bottom:1.2rem; }
+  .annotation p { margin:.4rem 0; }
+  @media(max-width:520px){ .traces td,.traces th { padding:.45rem .25rem; font-size:.8rem; } .inspect { padding:.4rem .2rem; } }
+</style>
+<script>
+import { pdSteps, type Scenario } from '../../../lab/pdic';
+
+const get = (id:string) => document.getElementById(id)!;
+const button = (id:string) => get(id) as HTMLButtonElement;
+const offers = get('offers') as HTMLSelectElement;
+const scenario = get('scenario') as HTMLSelectElement;
+const events = get('events');
+let steps = pdSteps('normal');
+let index = 0;
+let timer: number | undefined;
+const x = (time:number) => 48 + 50*time;
+const y = (volts:number) => 124 - 25*(volts-5);
+function pause() {
+  window.clearTimeout(timer);
+  timer = undefined;
+  button('play').textContent = '재생';
+}
+function show(next:number) {
+  index = next;
+  const s = steps[index];
+  for (const el of events.querySelectorAll<HTMLButtonElement>('button')) el.setAttribute('aria-pressed', String(Number(el.dataset.index) === index));
+  get('phase').textContent = s.label;
+  get('volts').textContent = s.volts+' V';
+  get('state').textContent = s.state;
+  get('note').textContent = s.direction+' · '+s.note;
+  get('plot-title').textContent = '상대 시간 '+s.time+', '+s.label+', VBUS '+s.volts+' V';
+  for (const key of ['x1','x2']) get('cursor').setAttribute(key,String(x(s.time)));
+  get('sample').setAttribute('cx',String(x(s.time)));
+  get('sample').setAttribute('cy',String(y(s.volts)));
+  button('back').disabled = index===0;
+  button('next').disabled = index===steps.length-1;
+}
+function load() {
+  pause();
+  const nine = offers.value==='nine';
+  scenario.disabled = !nine;
+  steps = pdSteps(scenario.value as Scenario,nine);
+  events.replaceChildren(...steps.map((s,i)=>{
+    const el = document.createElement('button');
+    el.dataset.index = String(i);
+    el.textContent = s.label;
+    el.onclick = ()=>{ pause(); show(i); };
+    return el;
+  }));
+  let curve = steps.map((s,i)=>(i?'L':'M')+x(s.time)+' '+y(s.volts)).join(' ');
+  curve += ' H'+x(8);
+  get('wave').setAttribute('d',curve);
+  button('play').disabled = steps.length===1;
+  show(0);
+}
+function play() {
+  if(index===steps.length-1){ pause(); return; }
+  const wait = 700*(steps[index+1].time-steps[index].time);
+  button('play').textContent = '일시 정지';
+  timer = window.setTimeout(()=>{ show(index+1); play(); }, wait);
+}
+scenario.onchange = offers.onchange = load;
+button('back').onclick = ()=>{ pause(); show(index-1); };
+button('next').onclick = ()=>{ pause(); show(index+1); };
+button('play').onclick = ()=>{
+  if(timer!==undefined){ pause(); return; }
+  if(index===steps.length-1) show(0);
+  play();
+};
+load();
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
+
+const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tabbar [role=tab]'));
+function selectTab(id:string) {
+  pause();
+  for(const tab of tabs) {
+    const panel = get(tab.getAttribute('aria-controls')!);
+    const active = panel.id===id;
+    tab.setAttribute('aria-selected',String(active));
+    tab.tabIndex = active ? 0 : -1;
+    panel.hidden = !active;
+  }
+}
+for(const [i,tab] of tabs.entries()) {
+  tab.onclick = ()=>{
+    const id = tab.getAttribute('aria-controls')!;
+    selectTab(id);
+    history.replaceState(null,'','#'+id);
+  };
+  tab.onkeydown = (e)=>{
+    const keys:Record<string,number> = {ArrowRight:1-i,ArrowLeft:1-i,Home:0,End:1};
+    if(!(e.key in keys)) return;
+    e.preventDefault();
+    const target = tabs[keys[e.key]];
+    target.focus(); target.click();
+  };
+}
+function followHash(){ selectTab(location.hash==='#logs'?'logs':'sim'); }
+window.addEventListener('hashchange',followHash);
+followHash();
+const rows = document.querySelectorAll<HTMLButtonElement>('.inspect');
+for(const row of rows) row.onclick = ()=>{
+  for(const other of rows) other.setAttribute('aria-pressed',String(other===row));
+  for(const reading of document.querySelectorAll<HTMLElement>('[data-reading]')) reading.hidden = reading.dataset.reading!==row.dataset.row;
+};
+</script>

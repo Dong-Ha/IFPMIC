@@ -17,3 +17,5 @@ description: 고정 전압 요청을 수락한 뒤 PS_RDY를 받았을 때와 �
 정책 코드는 루프를 돌 때마다 리셋 수신 여부와 연결 상태를 먼저 확인한다. 이어 PS_RDY 수신 여부를 확인하고, **1455행**에서 `MSG_GET_SNK_CAP`도 검사한 뒤에야 경과 시간을 비교한다. 기다리던 중 `MSG_GET_SNK_CAP`를 받아도 다음 상태는 Hard Reset이다. 따라서 시간 초과를 확인하려면 Hard Reset 진입 기록과 함께 `ms >= tPSTransition` 분기를 보아야 한다.
 
 이 함수가 반환하는 값은 **정책이 다음에 실행할 상태**다. 어댑터가 PS_RDY를 실제로 보낸 시점은 CC 선의 메시지 기록에서, 포트 전압이 바뀐 시점은 커넥터의 VBUS와 GND 사이에서 측정한 파형에서 확인한다. [핸드북 · PD 메시지와 VBUS 파형](/IFPMIC/waves/pdic/)
+
+[실험실 · 정상 로그와 타임아웃 로그 비교하기](/IFPMIC/lab/pdic/#logs)

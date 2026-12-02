@@ -1,6 +1,6 @@
 # IFPMIC 실험실 탭 계획서
 
-2026-12-02 · Charger 전력 분배에 이어 [케이블 저항·IVR](https://dong-ha.github.io/IFPMIC/lab/cable-ivr/)과 [FG 전하량 누적](https://dong-ha.github.io/IFPMIC/lab/fuel-gauge/)을 연결했다. 네 번째 [MUIC 실험](https://dong-ha.github.io/IFPMIC/lab/muic/)은 PC 포트 판정과 AP 스위치 설정을 한 단계씩 보여 주고 BC1.2 검출 원리는 펼쳐보기로 제공한다. 다음 집필은 PDIC 고정 전원 재협상이다.
+2026-12-02 · Charger 전력 분배에 이어 [케이블 저항·IVR](https://dong-ha.github.io/IFPMIC/lab/cable-ivr/)과 [FG 전하량 누적](https://dong-ha.github.io/IFPMIC/lab/fuel-gauge/)을 연결했다. 네 번째 [MUIC 실험](https://dong-ha.github.io/IFPMIC/lab/muic/)은 PC 포트 판정과 AP 스위치 설정을 한 단계씩 보여 주고 BC1.2 검출 원리는 펼쳐보기로 제공한다. 다섯 번째 [PDIC 실험](https://dong-ha.github.io/IFPMIC/lab/pdic/)에서는 9 V 요청의 수락·거절·전환 지연을 비교한다. [더 알아보기](https://dong-ha.github.io/IFPMIC/lab/pdic/#logs)에서는 S2MF301의 정상·타임아웃 로그 예시와 두 경로가 갈라지는 소스 분기를 읽는다.
 
 ## 독자가 처음 1분 동안 할 일
 
