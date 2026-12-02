@@ -2,6 +2,8 @@
 
 2026-12-02 · Charger 전력 분배에 이어 [케이블 저항·IVR](https://dong-ha.github.io/IFPMIC/lab/cable-ivr/)과 [FG 전하량 누적](https://dong-ha.github.io/IFPMIC/lab/fuel-gauge/)을 연결했다. 네 번째 [MUIC 실험](https://dong-ha.github.io/IFPMIC/lab/muic/)은 PC 포트 판정과 AP 스위치 설정을 한 단계씩 보여 주고 BC1.2 검출 원리는 펼쳐보기로 제공한다. 다섯 번째 [PDIC 실험](https://dong-ha.github.io/IFPMIC/lab/pdic/)에서는 9 V 요청의 수락·거절·전환 지연을 비교한다. [더 알아보기](https://dong-ha.github.io/IFPMIC/lab/pdic/#logs)에서는 S2MF301의 정상·타임아웃 로그 예시와 두 경로가 갈라지는 소스 분기를 읽는다.
 
+여섯 번째 [USB-C 3D 실험](https://dong-ha.github.io/IFPMIC/lab/usb-c-orientation/)은 플러그를 뒤집어 꽂고 CC 접점에서 소켓 A5·B5, 보드 배선, PDIC CC1·CC2까지 따라가는 데 집중한다. 카메라 시점은 체결 방향과 독립적이며 두 방향의 관찰 결과를 함께 남긴다.
+
 ## 독자가 처음 1분 동안 할 일
 
 첫 질문은 **“입력전류와 충전 목표가 모두 2 A인데 왜 배터리에는 1 A만 흐를까?”**다. 화면에는 5 V 어댑터에 연결된 스마트폰의 내부가 보인다. 독자가 시스템 부하 슬라이더를 1 W에서 5 W로 올리면 보드로 가는 전력은 1 W에서 5 W로 늘고 배터리로 가는 전력은 8 W에서 4 W로 줄어든다. 바로 아래 계기에서 충전기 입력전류는 2 A로 유지되고 배터리 전류만 2 A에서 1 A로 줄었음을 읽는다. 이 변화를 먼저 조작해 본 뒤 시간 그래프를 다시 보거나 코드북에서 충전 목표와 FG 측정값의 출처를 따라간다.

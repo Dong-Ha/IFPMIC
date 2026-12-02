@@ -1,0 +1,106 @@
+---
+import BookHome from '../../../layouts/BookHome.astro';
+import '../../../styles/lab.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<BookHome title="USB-C 플러그의 두 방향 | IFPMIC 실험실" description="USB-C 플러그를 뒤집어 꽂고 접점에서 PDIC의 CC1과 CC2까지 이어지는 경로를 3D로 비교합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
+<article class="lab connector">
+  <h1>USB-C 플러그의 두 방향</h1>
+  <p class="lab-lede">플러그의 밝은 표시를 위로 향하게 꽂아 보세요. 뺐다가 뒤집어 꽂으면 같은 CC 접점이 단말의 어느 핀으로 이어질까요?</p>
+  <div class="bench">
+    <section class="instrument" aria-label="USB-C 커넥터와 PDIC 3D 모형">
+      <div class="stage3d" id="board" aria-label="드래그로 회전하고 휠 또는 두 손가락으로 확대하는 3D 장면">
+        <span data-tag="contact" hidden></span><span data-tag="end" hidden></span>
+        <span class="legend"><b>●</b> 플러그 CC <i>●</i> CC1 <em>●</em> CC2</span>
+        <p id="loading" role="status">3D 장면을 불러오는 중입니다.</p>
+      </div>
+      <div class="views" role="group" aria-label="카메라 시점">
+        <button data-view="board" aria-pressed="true">전체</button><button data-view="face" aria-pressed="false">소켓 정면</button><button data-view="section" aria-pressed="false">접점 단면</button><button data-view="chip" aria-pressed="false">PDIC 핀</button>
+      </div>
+      <p class="hint">드래그하면 카메라가 회전합니다. 정면과 단면에서는 실드를 투명하게 표시합니다.</p>
+    </section>
+    <section class="controls"><h2>플러그 조작</h2>
+      <div class="transport"><button id="mate" disabled>꽂기</button><button id="turn" disabled>180° 뒤집기</button></div>
+      <dl class="readouts"><div><dt>플러그 표시</dt><dd id="direction">위쪽</dd></div><div><dt>활성 CC 핀</dt><dd id="pin">분리됨</dd></div></dl>
+      <p id="route" role="status">플러그를 꽂으면 활성 경로가 보드 위에 표시됩니다.</p>
+      <button class="plain" id="trace" disabled>경로 따라가기</button>
+    </section>
+  </div>
+  <section class="timeline"><h2>두 방향 비교</h2>
+    <table class="compare"><thead><tr><th scope="col">체결 방향</th><th scope="col">소켓 접점</th><th scope="col">PDIC 핀</th><th scope="col">단말 역할</th></tr></thead>
+      <tbody>{['표시가 위','표시가 아래'].map((s,i)=><tr id={'result-'+i}><th scope="row">{s}</th><td>미관찰</td><td>—</td><td>—</td></tr>)}</tbody>
+    </table><p>어댑터가 전원을 공급하고 단말이 전원을 받는 조건입니다. 보드 배선은 두 CC 경로를 볼 수 있도록 단순화했습니다.</p>
+  </section>
+  <nav class="reading"><a href={base+'/lab/pdic/'}>다음 실험 · 5 V에서 9 V로 바뀌는 순간</a><a href={base+'/deep/pdic/'}>핸드북 · PDIC</a><a href="https://www.usb.org/sites/default/files/USB%20Type-C%20Spec%20R2.0%20-%20August%202019.pdf#page=69">USB-IF · 소켓 핀 배치</a></nav>
+  <noscript>3D 실험을 조작하려면 JavaScript를 켜세요.</noscript>
+</article></BookHome>
+<style>
+  .stage3d { height:clamp(340px,42vw,475px);background:#12292d;position:relative;overflow:hidden; }
+  .stage3d :global(canvas) { width:100%;height:100%;display:block;touch-action:none; }
+  .legend,.stage3d p { position:absolute;color:#f2f5ea;left:1rem;pointer-events:none; }
+  .legend { top:.8rem;background:#12292de6;padding:.3rem .55rem;border-radius:4px;font:600 .78rem system-ui; }
+  [data-tag] { position:absolute;transform:translate(-50%,-100%);background:#142b30eb;color:white;border:1px solid #899e99;padding:.2rem .36rem;border-radius:4px;pointer-events:none;font:600 .73rem system-ui; }
+  .legend b {color:#fff0bd}.legend i {color:#ffb546;margin-left:.7rem}.legend em {color:#71e6fa;margin-left:.7rem}
+  .stage3d p { bottom:1rem;right:1rem; }
+  .views { display:flex;gap:.4rem;flex-wrap:wrap;padding:.75rem .85rem 0; }
+  .views button { padding:.38rem .65rem; }
+  .views [aria-pressed=true],#mate { background:#225e52;color:white; }
+  .hint { margin:.6rem .85rem .9rem;font-size:.8rem;color:#526660; }
+  #route { line-height:1.65;min-height:3.3em; }
+  .compare tr.current { background:#e4f2e9; }
+  .compare tbody td { text-align:right; }
+</style>
+<script>
+  type Model = ReturnType<typeof import('../../../lab/cc-board.js')['mountBoard']>;
+  const byId = (id:string)=>document.getElementById(id)!;
+  const button = (id:string)=>byId(id) as HTMLButtonElement;
+  const views=document.querySelectorAll<HTMLButtonElement>('[data-view]');
+  let model:Model|undefined;
+  let attached=false, flipped=false, moving=false;
+  let view='board';
+  const seen=[false,false];
+  function render(){
+    const side=Number(flipped), pin=flipped?'CC2':'CC1', pad=flipped?'B5':'A5';
+    button('mate').textContent=attached?'빼기':'꽂기';
+    button('mate').disabled=moving;
+    button('turn').disabled=attached||moving;
+    button('trace').disabled=!attached||moving||!model;
+    byId('direction').textContent=flipped?'아래쪽':'위쪽';
+    byId('pin').textContent=attached?pin:'분리됨';
+    byId('route').textContent=attached?'플러그 CC → 소켓 '+pad+' → 보드 배선 → PDIC '+pin:'플러그를 꽂으면 활성 경로가 보드 위에 표시됩니다.';
+    for(const [i,done] of seen.entries()){
+      const row=byId('result-'+i);
+      row.classList.toggle('current',attached&&side===i);
+      if(done){const cells=row.querySelectorAll('td');cells[0].textContent=i?'B5':'A5';cells[1].textContent=i?'CC2':'CC1';cells[2].textContent='전원 수신';}
+    }
+  }
+  function move(connect:boolean,reverse:boolean){
+    if(moving)return;
+    moving=true;model?.change(connect,reverse);render();
+    byId('route').textContent=connect?'플러그를 꽂고 있습니다.':attached?'플러그를 빼고 있습니다.':'플러그를 뒤집고 있습니다.';
+    window.setTimeout(()=>{
+      attached=connect;flipped=reverse;moving=false;
+      if(attached)seen[Number(flipped)]=true;
+      render();if(attached)model?.trace();
+    },model&&!matchMedia('(prefers-reduced-motion: reduce)').matches?860:0);
+  }
+  function setView(name:string){
+    view=name;model?.section(view==='section'||view==='face');model?.view(view);
+    for(const item of views)item.setAttribute('aria-pressed',String(item.dataset.view===view));
+  }
+  button('mate').onclick=()=>move(!attached,flipped);
+  button('turn').onclick=()=>{if(!attached)move(false,!flipped);};
+  button('trace').onclick=()=>{setView('section');model?.trace();};
+  for(const item of views)item.onclick=()=>setView(item.dataset.view!);
+  async function init(){
+    try{
+      const {mountBoard}=await import('../../../lab/cc-board.js');
+      model=mountBoard(byId('board'));model.change(attached,flipped);setView(view);byId('loading').hidden=true;
+    }catch{
+      byId('loading').textContent='이 환경에서는 3D 장면을 열 수 없습니다. 플러그 조작과 비교표로 두 연결 경로를 확인할 수 있습니다.';
+      for(const item of views)item.disabled=true;
+    }
+    render();
+  }
+  init();
+</script>
