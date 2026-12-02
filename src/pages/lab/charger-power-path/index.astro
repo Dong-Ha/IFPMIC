@@ -6,22 +6,22 @@ import '../../../styles/lab.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const settings = [
   { id:'load', label:'시스템 부하', unit:'W', min:1, max:5, value:1 },
-  { id:'inputLimit', label:'입력전류 상한', unit:'A', min:1, max:3, value:2 },
-  { id:'chargeTarget', label:'배터리 충전전류 목표', unit:'A', min:0, max:2, value:2 },
+  { id:'inputLimit', label:'입력 전류 상한', unit:'A', min:1, max:3, value:2 },
+  { id:'chargeTarget', label:'목표 충전 전류', unit:'A', min:0, max:2, value:2 },
 ];
 ---
-<BookHome title="Charger 전력 분배 | IFPMIC 실험실" description="시스템 부하를 바꾸고 입력전류와 배터리 전류를 측정합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
+<BookHome title="Charger 전력 분배 | IFPMIC 실험실" description="시스템 부하를 바꾸면서 충전기 입력 전류와 배터리 충전 전류를 비교합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
   <article id="charger-lab" class="lab">
     <h1>Charger 전력 분배</h1>
-    <p class="lab-lede">충전 목표는 2 A입니다. 시스템 부하를 1 W에서 5 W로 올리면 배터리에는 몇 A가 흐를까요?</p>
+    <p class="lab-lede">기본 설정에서 목표 충전 전류는 2 A입니다. 시스템 부하를 1 W에서 5 W로 올려 보세요. 배터리에 흐르는 전류는 얼마인가요?</p>
     <div class="bench">
       <section class="instrument" aria-label="단말 모형과 측정 계기">
         <div class="stage">
           <div class="stage-tools"><span>단말 내부 · 교육용 모형</span>
-            <div role="group" aria-label="단말 시점"><button id="left" aria-label="왼쪽으로 회전">↶</button><button id="view-reset">기본 시점</button><button id="right" aria-label="오른쪽으로 회전">↷</button></div>
+            <div role="group" aria-label="단말 모형의 시점 조절"><button id="left" aria-label="왼쪽으로 회전">↶</button><button id="view-reset">기본 시점</button><button id="right" aria-label="오른쪽으로 회전">↷</button></div>
           </div>
           <svg id="device" viewBox="0 0 640 335" role="img" aria-label="어댑터에서 충전기로 들어온 전력이 시스템과 배터리로 나뉘는 회전 가능한 3D 모형" set:html={deviceScene(powerAt(1, defaultSettings))}></svg>
-          <p>선을 따라 전력(W)을 읽고, 측정점을 선택하세요.</p>
+          <p>선 옆의 값은 각 경로로 공급되는 전력(W)입니다. 입력 핀이나 배터리 단자를 선택해 전류(A)도 확인해 보세요.</p>
         </div>
         <div class="meters" role="group" aria-label="측정점 선택">
           <button id="meter-input" aria-pressed="true"><span>충전기 입력 핀</span><strong><b id="iin">2.00</b> A</strong><small>IIN · VIN 5 V</small></button>
@@ -35,15 +35,15 @@ const settings = [
           <input id={s.id} type="range" min={s.min} max={s.max} value={s.value} step=".1" aria-valuetext={s.value+' '+s.unit}/>
           <div class="bounds"><span>{s.min} {s.unit}</span><span>{s.max} {s.unit}</span></div>
         </div>)}
-        <button class="plain" id="defaults">기본 조건 복원</button>
+        <button class="plain" id="defaults">기본값으로 되돌리기</button>
         <p id="status" role="status"></p>
       </section>
     </div>
     <section class="timeline" aria-labelledby="timeline-title">
       <div class="section-head"><h2 id="timeline-title">시간에 따른 전류</h2><output id="clock" for="time">0.0 s</output></div>
-      <p>처음 5초는 1 W입니다. 5초부터 선택한 부하를 적용합니다.</p>
-      <div class="plot-key"><span>입력전류 IIN</span><span>배터리 전류 IBAT</span></div>
-      <svg id="plot" viewBox="0 0 600 156" preserveAspectRatio="none" role="img" aria-label="0초부터 10초까지 입력전류와 배터리 전류. 아래 시간 슬라이더로 측정값 조회.">
+      <p>처음 5초 동안 시스템 부하는 1 W입니다. 5초가 되는 순간부터 설정한 부하가 적용됩니다.</p>
+      <div class="plot-key"><span>입력 전류 IIN</span><span>배터리 전류 IBAT</span></div>
+      <svg id="plot" viewBox="0 0 600 156" preserveAspectRatio="none" role="img" aria-label="0초부터 10초까지의 입력 전류와 배터리 전류입니다. 그래프 아래에서 시각을 선택하면 두 전류를 확인할 수 있습니다.">
         {[0,1,2,3].map(a=><g><line x1="41" x2="580" y1={124-34*a} y2={124-34*a} stroke="#d2dcd7"/><text x="32" y={128-34*a} text-anchor="end">{a} A</text></g>)}
         {[0,5,10].map(t=><text x={41+t*53.9} y="150" text-anchor="middle">{t} s</text>)}
         <line x1="310.5" x2="310.5" y1="17" y2="125" stroke="#869793" stroke-dasharray="2 4"/>
@@ -52,19 +52,19 @@ const settings = [
         <line id="cursor" x1="41" x2="41" y1="15" y2="127" stroke="#794100" stroke-width="1.5"/>
         <circle id="battery-dot" r="4.5" fill="#007369"/><circle id="input-dot" r="3" fill="#355a7d"/>
       </svg>
-      <label class="time-control">관측 시각<input id="time" type="range" min="0" max="100" value="0" step="1" aria-valuetext="0.0초"/></label>
-      <div class="transport"><button id="play">재생</button><button id="step">한 단계 (+0.1초)</button><button id="restart">처음부터 재생</button></div>
-      <table class="compare"><caption>부하 변화 전후 비교</caption><thead><tr><th scope="col">관측값</th><th scope="col">4.9초</th><th scope="col">5.0초</th></tr></thead><tbody>
-        {['입력전류','배터리 전류','시스템 공급 전력','배터리 충전 전력'].map((s,i)=><tr><th scope="row">{s}</th><td id={'before-'+i}></td><td id={'after-'+i}></td></tr>)}
+      <label class="time-control">측정 시각<input id="time" type="range" min="0" max="100" value="0" step="1" aria-valuetext="0.0초"/></label>
+      <div class="transport"><button id="play">재생</button><button id="step">0.1초 앞으로</button><button id="restart">처음부터 재생</button></div>
+      <table class="compare"><caption>부하 변화 전후 비교</caption><thead><tr><th scope="col">측정 항목</th><th scope="col">4.9초</th><th scope="col">5.0초</th></tr></thead><tbody>
+        {['입력 전류','배터리 전류','시스템 공급 전력','배터리 충전 전력'].map((s,i)=><tr><th scope="row">{s}</th><td id={'before-'+i}></td><td id={'after-'+i}></td></tr>)}
       </tbody></table>
     </section>
-    <details class="lab-notes"><summary>이 값은 어떻게 계산했나요?</summary>
-      <p>충전기 입력 핀은 5 V, 배터리 단자는 4 V, 변환 효율은 90%로 고정합니다. 입력에서 쓸 수 있는 전력은 입력전압 × 입력전류 상한 × 효율입니다. 시스템에 먼저 공급하고 남은 전력을 배터리 전압으로 나눕니다. 충전전류는 설정한 목표까지만 올립니다.</p>
-      <p>예를 들어 입력 10 W 중 1 W는 변환 손실입니다. 시스템이 5 W를 쓰면 배터리에 4 W가 공급되어 4 V 단자에서 1 A가 흐릅니다. 각 표본은 정상상태 계산값입니다. 입력 부족 시에는 부족분을 표시하며 배터리 보조 방전, IVR, 열 조절은 별도 동작입니다.</p>
-      <a href="https://www.ti.com/lit/ds/symlink/bq25890.pdf">공개 부품의 전력 경로 · TI BQ25890 데이터시트</a>
+    <details class="lab-notes"><summary>충전 전류는 어떻게 계산하나요?</summary>
+      <p>이 실험에서 충전기 입력 전압은 5 V, 배터리 전압은 4 V, 변환 효율은 90%입니다. 시스템과 배터리에 공급할 수 있는 최대 전력은 입력 전압 × 입력 전류 상한 × 변환 효율입니다. 시스템에 먼저 전력을 공급한 뒤 남은 전력을 배터리 전압으로 나누어 충전 전류를 구합니다. 이 전류는 설정한 목표값을 넘지 않습니다.</p>
+      <p>예를 들어 10 W를 입력하면 변환 과정에서 1 W를 잃습니다. 남은 9 W 중 시스템이 5 W를 쓰면 배터리에는 4 W가 공급됩니다. 배터리 전압이 4 V이므로 충전 전류는 1 A입니다.</p><p>그래프의 각 값은 해당 부하에서 전류가 안정됐을 때의 계산값입니다. 입력 전력이 시스템 부하를 감당하지 못하면 부족한 전력을 표시합니다. 이 계산에는 배터리의 보조 방전, 입력 전압 조절(IVR), 온도에 따른 전류 제한을 포함하지 않습니다.</p>
+      <a href="https://www.ti.com/lit/ds/symlink/bq25890.pdf">TI BQ25890 데이터시트 · 충전기의 전력 경로</a>
     </details>
-    <nav class="reading" aria-label="관련 장"><a href={base+'/lab/cable-ivr/'}>다음 실험 · 케이블 저항과 IVR</a><a href={base+'/deep/charger/'}>핸드북 · 입력 조절과 보호</a><a href={base+'/codebook/charger-fg-current/'}>코드북 · 충전 목표와 FG 측정 전류</a></nav>
-    <noscript>슬라이더와 재생 기능을 사용하려면 JavaScript를 켜세요.</noscript>
+    <nav class="reading" aria-label="관련 실험과 읽을거리"><a href={base+'/lab/cable-ivr/'}>다음 실험 · 케이블 저항과 IVR</a><a href={base+'/deep/charger/'}>핸드북 · 입력 조절과 보호</a><a href={base+'/codebook/charger-fg-current/'}>코드북 · 충전 목표와 FG 측정 전류</a></nav>
+    <noscript>조건을 조절하거나 실험을 재생하려면 브라우저에서 JavaScript를 켜세요.</noscript>
   </article>
 </BookHome>
 <script>

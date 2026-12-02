@@ -94,7 +94,7 @@ export function deviceScene(sample: Sample, yaw = initialView.yaw, tilt = initia
   flow([[-8,9,30],[39,9,30],[55,-3,30],[113,-3,30]],sample.batteryPower,bat);
   if (voltages) label([-218,0,18],58,107,'어댑터 출력',voltages.adapter.toFixed(2)+' V',ink,'middle','adapter');
   else label([-249,-8,27],48,107,'어댑터');
-  label([13,-43,31],310,51,'시스템 부하',sample.systemPower.toFixed(1)+' W',sys);
+  label([13,-43,31],310,51,'시스템 공급 전력',sample.systemPower.toFixed(1)+' W',sys);
   label([178,-35,28],529,52,'배터리',sample.batteryPower.toFixed(1)+' W',bat);
   label([-30,12,30],309,308,'충전기');
   label([-90,0,24],170,276,'입력 핀',voltages ? voltages.pin.toFixed(2)+' V' : sample.inputPower.toFixed(1)+' W','#254e70','middle','input');

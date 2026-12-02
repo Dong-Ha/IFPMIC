@@ -19,7 +19,7 @@ export function bindSweep(cursor: HTMLInputElement, perSecond: number, render: (
     pause();
     if (cursor.valueAsNumber >= end) show(0);
     const start = performance.now(), first = cursor.valueAsNumber;
-    button.textContent = '일시정지';
+    button.textContent = '일시 정지';
     function advance(now: number) {
       const next = Math.min(end, first + Math.floor((now-start)*perSecond/1000));
       if (next !== cursor.valueAsNumber) show(next);

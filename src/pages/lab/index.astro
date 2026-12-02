@@ -5,20 +5,20 @@ import { deviceScene } from '../../lab/scene';
 import '../../styles/lab.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<BookHome title="IFPMIC 실험실" description="단말을 직접 조작하며 전력 경로와 측정값을 비교하는 실험실" menuLabel="실험 목록">
+<BookHome title="IFPMIC 실험실" description="시스템 부하, 케이블 저항, 배터리 전류, USB 포트를 바꾸며 IFPMIC의 동작을 살펴보세요." menuLabel="실험 목록">
   <section id="chapters" class="lab-index">
     <h1>IFPMIC 실험실</h1>
     <article class="lab-cover">
       <div class="cover-scene" aria-hidden="true"><svg viewBox="0 0 640 340" set:html={deviceScene(powerAt(5, defaultSettings))} /></div>
-      <div class="cover-copy"><p>Charger · 전력 분배</p><h2>시스템 부하를 올리면 충전전류는 어떻게 될까?</h2>
-        <p>단말의 부하를 바꾸고 충전기 입력 핀과 배터리 단자에서 흐르는 전류를 비교해 보세요.</p>
-        <a class="cta" href={base + '/lab/charger-power-path/'}>실험 시작</a>
+      <div class="cover-copy"><p>Charger · 전력 분배</p><h2>시스템 부하가 커지면 배터리 충전 전류는 어떻게 달라질까?</h2>
+        <p>시스템이 쓰는 전력을 늘려 보세요. 충전기 입력 전류와 배터리로 흐르는 전류가 어떻게 달라지는지 비교할 수 있습니다.</p>
+        <a class="cta" href={base + '/lab/charger-power-path/'}>전력 분배 실험 시작</a>
       </div>
     </article>
     <div class="lab-followups">
-      <article><h2>케이블 저항과 IVR</h2><p>케이블 양 끝의 전압을 비교하고, 입력전류가 줄어드는 지점을 찾습니다.</p><a class="cta" href={base+'/lab/cable-ivr/'}>케이블 실험 시작</a></article>
-      <article><h2>전류에서 잔량까지</h2><p>같은 전류가 6분 동안 흐를 때 쌓이는 전하량과 모델 SOC를 살펴봅니다.</p><a class="cta" href={base+'/lab/fuel-gauge/'}>FG 실험 시작</a></article>
-      <article><h2>PC 연결과 데이터 스위치</h2><p>PC와 충전기를 번갈아 꽂고 포트 판정과 D+·D− 스위치 설정을 한 단계씩 비교합니다.</p><a class="cta" href={base+'/lab/muic/'}>MUIC 실험 시작</a></article>
+      <article><h2>케이블 저항과 IVR</h2><p>케이블 저항을 높이면서 양 끝의 전압을 비교해 보세요. 어느 지점부터 충전기가 입력 전류를 줄일까요?</p><a class="cta" href={base+'/lab/cable-ivr/'}>케이블 실험 시작</a></article>
+      <article><h2>전류에서 잔량까지</h2><p>같은 크기의 전류로 6분 동안 충전하거나 방전해 보세요. 배터리 잔량은 얼마나 달라질까요?</p><a class="cta" href={base+'/lab/fuel-gauge/'}>잔량 실험 시작</a></article>
+      <article><h2>PC 연결과 데이터 스위치</h2><p>PC와 충전 전용 포트에 케이블을 번갈아 연결해 보세요. 같은 5 V에서도 USB 데이터 경로가 어떻게 달라지는지 볼 수 있습니다.</p><a class="cta" href={base+'/lab/muic/'}>MUIC 실험 시작</a></article>
     </div>
   </section>
 </BookHome>

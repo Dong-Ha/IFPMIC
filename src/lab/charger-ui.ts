@@ -44,10 +44,10 @@ export function startLab() {
     get('iin').textContent = s.inputCurrent.toFixed(2);
     get('ibat').textContent = s.batteryCurrent.toFixed(2);
     const conditions: string[] = [];
-    if (s.inputLimited) conditions.push('입력전류 상한 도달');
-    if (s.atTarget) conditions.push('충전 목표 도달');
-    if (s.shortage > 0) conditions.push('시스템 공급 부족 '+s.shortage.toFixed(2)+' W');
-    get('status').textContent = conditions.join(' · ');
+    if (s.inputLimited) conditions.push('입력 전류가 상한에 도달했습니다.');
+    if (s.atTarget) conditions.push('충전 전류가 목표값에 도달했습니다.');
+    if (s.shortage > 0) conditions.push('시스템에 공급할 전력이 '+s.shortage.toFixed(2)+' W 부족합니다.');
+    get('status').textContent = conditions.join(' ');
   }
   function updateScenario() {
     before = sampleAt(0,settings);
@@ -80,7 +80,7 @@ export function startLab() {
     if (tick === endTick) tick = 0;
     const first = tick, start = performance.now();
     playing = true;
-    get('play').textContent = '일시정지';
+    get('play').textContent = '일시 정지';
     paintTime();
     function advance(now: number) {
       if (!playing) return;

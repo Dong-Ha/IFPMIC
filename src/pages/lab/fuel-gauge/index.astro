@@ -4,11 +4,11 @@ import LabTransport from '../../../components/LabTransport.astro';
 import '../../../styles/lab.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<BookHome title="전류에서 잔량까지 | IFPMIC 실험실" description="배터리 전류가 시간에 따라 전하량과 모델 SOC로 바뀌는 과정을 관찰합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
-<article class="lab"><h1>전류에서 잔량까지</h1><p class="lab-lede">배터리로 흐르는 전류가 6분간 유지되면 몇 mAh가 쌓일까요? 시간을 움직이며 전류 그래프의 면적과 잔량을 함께 읽어 보세요.</p>
-<div class="bench"><section class="instrument" aria-label="배터리 단자와 잔량 계기"><div class="stage gauge-stage">
-<div class="stage-tools"><span>Fuel Gauge · 배터리 단면</span></div>
-<svg id="cell" class="cell" viewBox="0 0 480 200" aria-label="배터리 단자와 모델 잔량을 나타내는 배터리 단면도" role="img">
+<BookHome title="전류에서 잔량까지 | IFPMIC 실험실" description="배터리에 들어오거나 빠져나간 전하량을 계산하고, 충전 상태(SOC)가 얼마나 달라지는지 확인합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
+<article class="lab"><h1>전류에서 잔량까지</h1><p class="lab-lede">1 A로 6분 동안 방전하면 잔량이 몇 mAh 줄어들까요? 전류 조건에서 ‘1 A로 방전’을 고른 뒤, 그래프에서 시각을 바꾸며 누적 전하량과 배터리 잔량을 비교해 보세요.</p>
+<div class="bench"><section class="instrument" aria-label="배터리 전류와 충전 상태"><div class="stage gauge-stage">
+<div class="stage-tools"><span>연료 게이지(FG) · 배터리 단면</span></div>
+<svg id="cell" class="cell" viewBox="0 0 480 200" aria-label="배터리 단자에서의 전류 방향과 배터리의 충전 상태를 보여 주는 모형" role="img">
 <path d="M139 63l16-12h239l-16 12z" fill="#d9e5e4" stroke="#648485"/>
 <path d="M378 63l16-12v91l-16 12z" fill="#8fa9a9" stroke="#648485"/>
 <rect x="139" y="63" width="239" height="91" rx="9" fill="#dfe9e5" stroke="#547276" stroke-width="2"/>
@@ -16,28 +16,28 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <text id="cell-soc" x="258" y="115" text-anchor="middle" fill="#123f37" font-size="22" font-weight="700">52.55%</text>
 <rect x="124" y="91" width="15" height="33" rx="3" fill="#7f9294"/>
 <g data-cell-probe="terminal" class="probe"><path d="M34 108h89" stroke="#2e6463" stroke-width="4"/><path id="arrow" d="M91 100l12 8-12 8" fill="none" stroke="#214f4f" stroke-width="4"/><circle cx="124" cy="108" r="6" fill="#fffcf3" stroke="#365e75" stroke-width="3"/><rect x="16" y="76" width="120" height="61" fill="transparent"/><text x="26" y="70">배터리 단자</text></g>
-<g data-cell-probe="gauge" class="probe"><path d="M125 115v52h72" fill="none" stroke="#42615a" stroke-dasharray="4 3"/><rect x="197" y="154" width="86" height="27" rx="4" fill="#304b4d"/><text x="240" y="173" text-anchor="middle" fill="white">FG 계기</text></g></svg>
-<p id="probe-note">배터리 단자 · 충전 전류를 양수, 방전 전류를 음수로 읽습니다.</p></div>
-<div class="meters"><button id="terminal" aria-pressed="true"><span>배터리 전류</span><strong id="amps">+0.765625 A</strong></button><button id="gauge" aria-pressed="false"><span>모델 SOC</span><strong id="soc">52.55%</strong></button></div></section>
-<section class="controls"><h2>관찰 조건</h2><p id="origin"></p>
-<label class="field" for="mode">전류 조건<select id="mode"><option value="cable">케이블 조건으로 충전</option><option value="discharge">1 A로 방전</option><option value="idle">전류 0 A</option><option value="manual">전류 직접 설정</option></select></label>
+<g data-cell-probe="gauge" class="probe"><path d="M125 115v52h72" fill="none" stroke="#42615a" stroke-dasharray="4 3"/><rect x="197" y="154" width="86" height="27" rx="4" fill="#304b4d"/><text x="240" y="173" text-anchor="middle" fill="white">연료 게이지</text></g></svg>
+<p id="probe-note">단자에서 배터리로 들어가는 전류는 양수(+), 빠져나오는 전류는 음수(−)로 표시합니다.</p></div>
+<div class="meters"><button id="terminal" aria-pressed="true"><span>배터리 전류</span><strong id="amps">+0.765625 A</strong></button><button id="gauge" aria-pressed="false"><span>충전 상태(SOC)</span><strong id="soc">52.55%</strong></button></div></section>
+<section class="controls"><h2>실험 조건</h2><p id="origin"></p>
+<label class="field" for="mode">전류 조건<select id="mode"><option value="cable">케이블 실험의 전류로 충전</option><option value="discharge">1 A로 방전</option><option value="idle">충전·방전 없음(0 A)</option><option value="manual">전류 직접 설정</option></select></label>
 <div class="control" id="manual-row" hidden><label for="manual">배터리 전류 <output id="manual-out">0.0 A</output></label><input id="manual" type="range" min="-2" max="2" step=".1" value="0"/></div>
-<dl class="readouts"><div><dt>누적 전하량</dt><dd id="delta">+76.56 mAh</dd></div><div><dt>모델 잔여 용량</dt><dd id="remaining">1576.56 mAh</dd></div></dl>
+<dl class="readouts"><div><dt>누적 전하량</dt><dd id="delta">+76.56 mAh</dd></div><div><dt>남은 용량</dt><dd id="remaining">1576.56 mAh</dd></div></dl>
 <details class="lab-notes"><summary>배터리 초기 조건</summary>
 <div class="control"><label for="capacity">완충 용량 <output id="cap-out">3000 mAh</output></label><input id="capacity" type="range" min="1000" max="6000" step="100" value="3000"/></div>
-<div class="control"><label for="initial">초기 SOC <output id="initial-out">50%</output></label><input id="initial" type="range" min="0" max="100" value="50"/></div>
-</details><button id="defaults" class="plain">기본 조건 복원</button>
+<div class="control"><label for="initial">초기 충전 상태(SOC) <output id="initial-out">50%</output></label><input id="initial" type="range" min="0" max="100" value="50"/></div>
+</details><button id="defaults" class="plain">기본값으로 되돌리기</button>
 </section></div>
-<section class="timeline"><div class="section-head"><h2>전류가 흐른 시간</h2><output id="elapsed" for="time">6분 0초</output></div><p>색칠한 면적은 선택한 시각까지 흐른 전하량입니다. 아래쪽 면적은 방전입니다.</p>
-<svg class="lab-chart" viewBox="0 0 560 160" role="img" aria-label="시간에 따른 배터리 전류와 누적 면적">
+<section class="timeline"><div class="section-head"><h2>시간에 따른 배터리 전류</h2><output id="elapsed" for="time">6분 0초</output></div><p>색칠한 면적은 시작부터 선택한 시각까지 배터리에 들어오거나 빠져나간 전하량을 나타냅니다. 0 A 선 위쪽은 충전, 아래쪽은 방전입니다.</p>
+<svg class="lab-chart" viewBox="0 0 560 160" role="img" aria-label="시간에 따른 배터리 전류 그래프. 선택한 시각까지 전류선과 0 A 선 사이의 면적이 누적 전하량입니다.">
 {[-2,0,2].map(a=><g><line x1="50" x2="524" y1={73-26*a} y2={73-26*a} stroke="#b1c2bd"/><text x="40" y={78-26*a} text-anchor="end">{a} A</text></g>)}
 {[0,3,6].map(m=><text x={50+79*m} y="151" text-anchor="middle">{m}분</text>)}
 <rect id="integral" x="50" fill="#83bda8" opacity=".55"/><line id="trace" x1="50" x2="524" class="measured"/><line id="cursor" y1="12" y2="131" stroke="#884d15"/><circle id="sample" r="4" fill="#00655e"/>
 </svg>
-<label class="time-control">관측 시각<input id="time" type="range" min="0" max="360" step="1" value="360"/></label>
-<LabTransport stepLabel="+1초"/><p>재생 속도는 30배입니다. 전류 조건을 바꾸면 같은 6분 구간을 처음부터 다시 계산합니다.</p></section>
-<details class="lab-notes"><summary>전하량과 모델 SOC 계산</summary><p>전류(A) × 시간(초) ÷ 3.6 = 누적 전하량(mAh)입니다. 예를 들어 1 A로 6분간 방전하면 100 mAh가 빠져나갑니다. 모델 잔여 용량은 초기 전하량에 누적값을 더해 0과 완충 용량 사이로 제한합니다. SOC는 이 잔여 용량을 완충 용량으로 나눈 비율입니다.</p><p>이 실험은 일정한 전류의 적분을 보여 줍니다. 실제 FG는 제품별로 전압·온도와 배터리 모델을 함께 사용합니다.</p><a href="https://www.analog.com/media/en/technical-documentation/data-sheets/max17260.pdf#page=19">ADI MAX17260 · 잔량 추정 블록도</a></details>
-<nav class="reading"><a href={base+'/lab/cable-ivr/'}>앞 실험 · 케이블 저항과 IVR</a><a href={base+'/waves/fuel-gauge/'}>핸드북 · 전류와 누적 전하량</a><a href={base+'/codebook/fuel-gauge/'}>코드북 · FG 잔량 읽기</a></nav></article></BookHome>
+<label class="time-control">측정 시각<input id="time" type="range" min="0" max="360" step="1" value="360"/></label>
+<LabTransport stepLabel="1초 앞으로"/><p>재생 중에는 실제 1초마다 실험 시간이 30초씩 흐릅니다. 전류 조건을 바꾸면 새 전류가 처음부터 일정하게 흘렀다고 가정해 다시 계산합니다.</p></section>
+<details class="lab-notes"><summary>전하량과 충전 상태는 어떻게 계산하나요?</summary><p>전류가 일정할 때 누적 전하량(mAh)은 전류(A) × 시간(초) ÷ 3.6으로 구합니다. 1 A로 6분 동안 방전하면 누적 전하량은 −100 mAh입니다. 완충 용량이 3,000 mAh인 배터리가 50%에서 시작했다면 남은 용량은 1,500 mAh에서 1,400 mAh로 줄어듭니다.</p><p>충전 상태(SOC)는 남은 용량을 완충 용량으로 나눈 백분율입니다. 이 실험에서는 누적 전하량을 계속 계산하되, 남은 용량은 0에서 완충 용량까지만 표시합니다. 실제 연료 게이지가 잔량을 추정할 때는 제품에 따라 전압, 온도, 배터리 특성도 반영합니다.</p><a href="https://www.analog.com/media/en/technical-documentation/data-sheets/max17260.pdf#page=19">ADI MAX17260 · 잔량 추정 블록도</a></details>
+<nav class="reading"><a href={base+'/lab/cable-ivr/'}>이전 실험 · 케이블 저항과 IVR</a><a href={base+'/waves/fuel-gauge/'}>핸드북 · 전류와 누적 전하량</a><a href={base+'/codebook/fuel-gauge/'}>코드북 · FG 잔량 읽기</a></nav></article></BookHome>
 <script>
 import { cableAt, readCablePreset } from '../../../lab/cable';
 import { gaugeAt } from '../../../lab/gauge';
@@ -50,7 +50,7 @@ const cableAmps=cableAt(resistance).power.batteryCurrent;
 const mode=document.querySelector<HTMLSelectElement>('#mode')!;
 const time=input('time'), capacity=input('capacity'), initial=input('initial'), manual=input('manual');
 const signed=(value:number,digits:number)=>(value>0?'+':'')+value.toFixed(digits);
-node('origin').textContent='케이블 왕복 저항 '+(resistance/100).toFixed(2)+' Ω에서 얻은 배터리 전류를 사용합니다.';
+node('origin').textContent='케이블 왕복 저항 '+(resistance/100).toFixed(2)+' Ω에서 계산한 충전 전류는 '+Number(cableAmps.toFixed(6))+' A입니다.';
 function render() {
   const currents:Record<string,number>={cable:cableAmps,discharge:-1,idle:0,manual:manual.valueAsNumber};
   const amps=currents[mode.value], seconds=time.valueAsNumber;
@@ -80,7 +80,7 @@ for(const slider of [manual,capacity,initial]) slider.oninput=()=>seek(time.valu
 node('defaults').onclick=()=>{mode.value='cable';capacity.value='3000';initial.value='50';manual.value='0';seek(360);};
 function select(id:string) {
   for(const probe of ['terminal','gauge']) node(probe).setAttribute('aria-pressed',String(id===probe));
-  node('probe-note').textContent=id==='terminal'?'배터리 단자 · 충전 전류를 양수, 방전 전류를 음수로 읽습니다.':'FG 계기 · 누적 전하량을 잔여 용량과 모델 SOC로 환산합니다.';
+  node('probe-note').textContent=id==='terminal'?'단자에서 배터리로 들어가는 전류는 양수(+), 빠져나오는 전류는 음수(−)로 표시합니다.':'남은 용량이 완충 용량의 몇 퍼센트인지 충전 상태(SOC)로 표시합니다.';
 }
 for(const id of ['terminal','gauge']) node(id).onclick=()=>select(id);
 document.querySelectorAll<SVGGElement>('[data-cell-probe]').forEach(g=>g.onclick=()=>select(g.dataset.cellProbe!));
