@@ -1,10 +1,11 @@
 import * as T from 'three';
+import { lightBench, boardFinish } from './board-studio.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const Y = 0.83; // Receptacle axis. +Z looks out of the receptacle toward the cable.
 const pitch = 0.233;
-const colors = [0xffb546, 0x71e6fa];
+const colors = [0xff9d28, 0x17c6df];
 const poses = {
   board: [[7.4,8.8,10.4],[0,0,0.65],11.9],
   face: [[0,1.22,8.8],[0,Y,0.35],4.3],
@@ -21,9 +22,8 @@ function capsule(path,w,h) {
 }
 
 export function mountBoard(host) {
-  const renderer = new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
+  const renderer = new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
-  renderer.setClearColor(0x12292d);
   renderer.domElement.setAttribute('aria-hidden','true');
   host.prepend(renderer.domElement);
   const scene = new T.Scene();
@@ -31,12 +31,10 @@ export function mountBoard(host) {
   const orbit = new OrbitControls(camera,renderer.domElement);
   orbit.enablePan = false; orbit.minDistance=2; orbit.maxDistance=30;
   orbit.addEventListener('change',draw);
-  scene.add(new T.HemisphereLight(0xfff7e3,0x8eaaa7,2.1));
-  const light = new T.DirectionalLight(0xffffff,2.8); light.position.set(-4,9,6);scene.add(light);
-  const fill = new T.DirectionalLight(0x9bcede,1.2);fill.position.set(4,2,-6);scene.add(fill);
-  const mat=(color,metalness=0)=>new T.MeshStandardMaterial({color,metalness,roughness:.43});
-  const pcb=mat(0x27776a), solder=mat(0xd5d8be,.42), gold=mat(0xc89955,.26), ink=mat(0x18272d);
-  const silver=mat(0xc8d3ce,.5), nose=mat(0x9eafb0,.45), rubber=mat(0x394950), tongue=mat(0x202d31);
+  const releaseEnvironment=lightBench(scene,renderer);
+  const mat=(color,metalness=0,roughness=.46)=>new T.MeshStandardMaterial({color,metalness,roughness});
+  const pcb=mat(0x12534d,.32,.30), solder=mat(0xc7ccc7,.86,.27), gold=mat(0xedb65c,.78,.25), ink=mat(0x161c22,.1,.66);
+  const silver=mat(0xdfdfd9,.94,.205), nose=mat(0xb8c6cc,.91,.24), rubber=mat(0x283239,.04,.76), tongue=mat(0x171b23,.08,.55);
   const indicator=mat(0xfff0b5), contacts=colors.map(c=>mat(c,.1)), track=colors.map(c=>mat(c,.15));
   const shells=[silver,nose,rubber,tongue]; // Make occluding parts translucent in inspection views.
   function mesh(parent,geometry,material,x,y,z){
@@ -57,13 +55,14 @@ export function mountBoard(host) {
     return curve;
   }
   function lettering(text,x,y,z,width,rot=0){
-    const c=document.createElement('canvas');c.width=512;c.height=100;
-    const ctx=c.getContext('2d');ctx.font='bold 69px monospace';ctx.textAlign='center';ctx.fillStyle='#e9f4e9';ctx.fillText(text,256,73);
+    const c=document.createElement('canvas');c.width=Math.max(160,text.length*47);c.height=100;
+    const ctx=c.getContext('2d');ctx.font='bold 69px monospace';ctx.textAlign='center';ctx.fillStyle='#e9f4e9';ctx.fillText(text,c.width/2,73);
     const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
-    const m=mesh(scene,new T.PlaneGeometry(width,width/5.12),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}),x,y,z);
+    const m=mesh(scene,new T.PlaneGeometry(width,width*100/c.width),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}),x,y,z);
     m.rotation.x=-Math.PI/2;m.rotation.z=rot;
   }
   box(scene,0,-.14,-2.2,5.9,.28,5.7,pcb,.10);
+  boardFinish(scene,{width:5.9,depth:5.7,z:-2.2,top:0,footprints:[[0,-3.4,1.75,1.16],[0,-.06,3.5,1.14,false],[-2.33,-2.3,.4,2.35]]});
   for(const x of [-2.56,2.56]) for(const z of [-4.64,.31]){
     const eye=mesh(scene,new T.RingGeometry(.1,.19,24),new T.MeshBasicMaterial({color:0xb9b594}),x,.012,z);eye.rotation.x=-Math.PI/2;
     const hole=mesh(scene,new T.CircleGeometry(.095,24),ink,x,.014,z);hole.rotation.x=-Math.PI/2;
@@ -83,6 +82,10 @@ export function mountBoard(host) {
   box(plug,0,0,1.99,3.46,1.38,1.56,rubber,.26);
   box(plug,0,.696,2.05,.56,.033,.10,indicator,.015);
   const cable=mesh(plug,new T.CylinderGeometry(.30,.33,1.5,20),rubber,0,0,3.38);cable.rotation.x=Math.PI/2;
+  for(let i=0;i<5;i++){
+    const rib=mesh(plug,new T.TorusGeometry(.314-i*.003,.033,7,28),rubber,0,0,2.9+i*.14);
+    rib.scale.y=.97;
+  }
   const plugCC=mat(0xfff0bd,.2);
   const cx=(4-5.5)*pitch; // Receptacle mating face: A1..A12 left to right, B12..B1 below.
   for(const side of [1,-1]) for(let i=0;i<12;i++){
@@ -120,11 +123,11 @@ export function mountBoard(host) {
   }
   function appearance(){
     shells.forEach(m=>{m.transparent=cut;m.opacity=cut?.13:1;m.depthWrite=!cut;m.needsUpdate=true;});
-    gold.transparent=cut;gold.opacity=cut?.45:1;gold.depthWrite=!cut;
+    gold.transparent=cut;gold.opacity=cut?.25:1;gold.depthWrite=!cut;
     for(let i=0;i<2;i++){
       const on=attached && i===Number(flipped);
       for(const m of [track[i],contacts[i]]){
-        m.color.setHex(on?colors[i]:0x80948c);m.emissive.setHex(on?colors[i]:0);m.emissiveIntensity=.38;
+        m.color.setHex(on?colors[i]:0x445351);m.emissive.setHex(on?colors[i]:0);m.emissiveIntensity=.42;
       }
     }
     pulse.visible=attached&&tracing;
@@ -172,7 +175,7 @@ export function mountBoard(host) {
     },
     destroy(){alive=false;cancelAnimationFrame(frame);observer.disconnect();orbit.dispose();
       scene.traverse(obj=>{obj.geometry?.dispose();obj.material?.map?.dispose();obj.material?.dispose();});
-      renderer.dispose();renderer.domElement.remove();
+      releaseEnvironment();renderer.dispose();renderer.domElement.remove();
     }
   };
 }

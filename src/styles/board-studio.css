@@ -1,0 +1,26 @@
+/* Low-contrast bench markings sit behind the canvas and never intersect the model. */
+.lab .board-stage {
+  isolation:isolate;
+  background-color:#182732;
+  background-image:
+    radial-gradient(ellipse at 32% 18%,rgba(144,172,183,.24),transparent 68%),
+    linear-gradient(rgba(173,207,207,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(173,207,207,.04) 1px,transparent 1px),
+    linear-gradient(155deg,#263b48,#152632 64%,#0e1c24);
+  background-size:auto,28px 28px,28px 28px,auto;
+}
+.board-stage canvas {cursor:grab;}
+.board-stage canvas:active {cursor:grabbing;}
+.lab .board-stage .board-key {
+  display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;
+  top:.9rem;left:.9rem;right:auto;
+  background:#102028ed;color:#f3f5f1;border:1px solid #617984;border-radius:.45rem;
+  padding:.38rem .62rem;font:600 .78rem/1.25 system-ui,sans-serif;
+}
+.board-key span {white-space:nowrap;}
+.lab .views button {border-radius:1.25rem;}
+.lab .views button[aria-pressed=true] {background:#1d504a;color:white;}
+.lab .controls .readouts dd {font-variant-numeric:tabular-nums;}
+@media(max-width:520px) {
+  .lab .board-stage .board-key {top:.55rem;left:.55rem;gap:.5rem;font-size:.72rem;}
+}

@@ -1,6 +1,7 @@
 ---
 import BookHome from '../../../layouts/BookHome.astro';
 import '../../../styles/lab.css';
+import '../../../styles/board-studio.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <BookHome title="USB-C 플러그의 두 방향 | IFPMIC 실험실" description="USB-C 플러그를 뒤집어 꽂고 접점에서 PDIC의 CC1과 CC2까지 이어지는 경로를 3D로 비교합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
@@ -9,9 +10,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <p class="lab-lede">플러그의 밝은 표시를 위로 향하게 꽂아 보세요. 뺐다가 뒤집어 꽂으면 같은 CC 접점이 단말의 어느 핀으로 이어질까요?</p>
   <div class="bench">
     <section class="instrument" aria-label="USB-C 커넥터와 PDIC 3D 모형">
-      <div class="stage3d" id="board" aria-label="드래그로 회전하고 휠 또는 두 손가락으로 확대하는 3D 장면">
+      <div class="stage3d board-stage" id="board" aria-label="드래그로 회전하고 휠 또는 두 손가락으로 확대하는 3D 장면">
         <span data-tag="contact" hidden></span><span data-tag="end" hidden></span>
-        <span class="legend"><b>●</b> 플러그 CC <i>●</i> CC1 <em>●</em> CC2</span>
+        <div class="legend board-key"><span><b>●</b> 플러그 CC</span><span><i>●</i> CC1</span><span><em>●</em> CC2</span></div>
         <p id="loading" role="status">3D 장면을 불러오는 중입니다.</p>
       </div>
       <div class="views" role="group" aria-label="카메라 시점">
@@ -35,12 +36,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <noscript>3D 실험을 조작하려면 JavaScript를 켜세요.</noscript>
 </article></BookHome>
 <style>
-  .stage3d { height:clamp(340px,42vw,475px);background:#12292d;position:relative;overflow:hidden; }
+  .stage3d { height:clamp(340px,42vw,475px);position:relative;overflow:hidden; }
   .stage3d :global(canvas) { width:100%;height:100%;display:block;touch-action:none; }
   .legend,.stage3d p { position:absolute;color:#f2f5ea;left:1rem;pointer-events:none; }
-  .legend { top:.8rem;background:#12292de6;padding:.3rem .55rem;border-radius:4px;font:600 .78rem system-ui; }
+  .legend { top:.8rem;padding:.3rem .55rem;border-radius:4px;font:600 .78rem system-ui; }
   [data-tag] { position:absolute;transform:translate(-50%,-100%);background:#142b30eb;color:white;border:1px solid #899e99;padding:.2rem .36rem;border-radius:4px;pointer-events:none;font:600 .73rem system-ui; }
-  .legend b {color:#fff0bd}.legend i {color:#ffb546;margin-left:.7rem}.legend em {color:#71e6fa;margin-left:.7rem}
+  .legend b {color:#fff0bd}.legend i {color:#ffb546;font-style:normal}.legend em {color:#71e6fa;font-style:normal}
   .stage3d p { bottom:1rem;right:1rem; }
   .views { display:flex;gap:.4rem;flex-wrap:wrap;padding:.75rem .85rem 0; }
   .views button { padding:.38rem .65rem; }
@@ -103,4 +104,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     render();
   }
   init();
+window.addEventListener('pagehide',event=>{
+  if(!event.persisted){ model?.destroy(); model=undefined; }
+});
 </script>

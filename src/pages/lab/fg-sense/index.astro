@@ -2,6 +2,7 @@
 import BookHome from '../../../layouts/BookHome.astro';
 import { senseMilliohms } from '../../../lab/shunt';
 import '../../../styles/lab.css';
+import '../../../styles/board-studio.css';
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 ---
 <BookHome title="배터리 전류를 읽는 두 감지선 | IFPMIC 실험실" description="3D 보드에서 검출 저항과 연료 게이지의 두 감지선을 따라가며 충전·방전에 따른 전압차를 비교합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
@@ -10,7 +11,7 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
   <p class="lab-lede">충전과 방전을 번갈아 선택해 보세요. 굵은 배선의 전류가 방향을 바꿀 때, 연료 게이지(FG)가 두 단자에서 읽는 전압차는 어떻게 달라질까요?</p>
   <div class="bench">
     <section class="instrument" aria-label="배터리 양극 쪽 전류 측정 보드">
-      <div id="board"><div class="key"><span>전류 경로</span><span>A 감지선</span><span>B 감지선</span></div><p id="loading" role="status">3D 보드를 불러오는 중입니다.</p></div>
+      <div id="board" class="board-stage"><div class="key board-key"><span>전류 경로</span><span>A 감지선</span><span>B 감지선</span></div><p id="loading" role="status">3D 보드를 불러오는 중입니다.</p></div>
       <div class="views" role="group" aria-label="관찰 시점"><button data-view="all" aria-pressed="true">보드 전체</button><button data-view="shunt" aria-pressed="false">검출 저항</button><button data-view="inputs" aria-pressed="false">FG 입력</button></div>
       <p class="hint">드래그로 회전하고 휠이나 두 손가락으로 확대할 수 있습니다. CELL은 배터리, SYS는 시스템 쪽입니다.</p>
     </section>
@@ -32,7 +33,7 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
   <noscript>전류 조건과 3D 시점을 바꾸려면 JavaScript를 켜세요.</noscript>
 </article></BookHome>
 <style>
-  #board { position:relative;height:clamp(320px,41vw,460px);background:#142b2d;overflow:hidden; }
+  #board { position:relative;height:clamp(320px,41vw,460px);overflow:hidden; }
   #board :global(canvas) { display:block;width:100%;height:100%;touch-action:none; }
   .key { position:absolute;top:.75rem;left:.8rem;display:flex;gap:.75rem;pointer-events:none;background:#142b2de8;color:#fff;padding:.35rem .5rem;font-size:.76rem; }
   .key span::before { content:'';display:inline-block;width:.8rem;margin:0 .24rem .16rem 0;border-top:4px solid #f0b165; }
@@ -85,4 +86,7 @@ async function init(){
   render();
 }
 init();
+window.addEventListener('pagehide',event=>{
+  if(!event.persisted){ model?.dispose(); model=undefined; }
+});
 </script>

@@ -1,8 +1,9 @@
 import * as T from 'three';
+import { lightBench, boardFinish } from './board-studio.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const copper = 0xf0b165, aqua = 0x73eee3, violet = 0xe3aaff;
+const copper = 0xda862f, aqua = 0x32cfbe, violet = 0xaf68dc;
 const terminals = [-.65,.65];
 const presets = {
   all: { target:[0,.05,-.42], angle:[2.1,7,8.3], width:10.9 },
@@ -10,19 +11,17 @@ const presets = {
   inputs: { target:[0,.19,-1.3], angle:[.1,7,3.1], width:5.1 },
 };
 export function mountSense(host) {
-  const renderer = new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
+  const renderer = new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
-  renderer.setClearColor(0x142b2d);
   host.prepend(renderer.domElement);
   renderer.domElement.setAttribute('aria-hidden','true');
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(34,1,.1,90);
   const orbit = new OrbitControls(camera,renderer.domElement);
   orbit.enablePan=false; orbit.minDistance=2.1; orbit.maxDistance=27;
-  const light = new T.DirectionalLight(0xfff1dc,2.8);
-  light.position.set(-3,7,5);scene.add(light,new T.HemisphereLight(0xffffff,0x849d9c,2));
-  const surface=(color,metalness=0)=>new T.MeshStandardMaterial({color,metalness,roughness:.48});
-  const board=surface(0x276c5c),dark=surface(0x202d31),silver=surface(0xb8c2c1,.53),foil=surface(0xadb9bd,.45);
-  const amber=surface(copper,.18), traces=[surface(aqua),surface(violet)];
+  const releaseEnvironment=lightBench(scene,renderer);
+  const surface=(color,metalness=0,roughness=.48)=>new T.MeshStandardMaterial({color,metalness,roughness});
+  const board=surface(0x14564e,.32,.34),dark=surface(0x20262e,.08,.69),silver=surface(0xc0cbd0,.88,.23),foil=surface(0xc5cbd2,.91,.31);
+  const amber=surface(copper,.57,.28), traces=[surface(aqua),surface(violet)];
   function place(geometry,material,x,y,z) {
     const obj=new T.Mesh(geometry,material);obj.position.set(x,y,z);scene.add(obj); return obj;
   }
@@ -48,12 +47,16 @@ export function mountSense(host) {
     }
   }
   block(0,-.16,-.48,8.65,.29,5.05,board,.13);
+  boardFinish(scene,{width:8.65,depth:5.05,z:-.48,top:-.015,footprints:[[-3,.05,1.86,2.47],[3.02,.14,1.69,1.63],[0,-2.03,1.75,.91],[0,.2,1.64,.72]]});
   for(const x of [-4,4])for(const z of [-2.68,1.72]){
     const ring=place(new T.RingGeometry(.095,.17,24),new T.MeshBasicMaterial({color:0xc7ad7d}),x,.002,z);ring.rotation.x=-Math.PI/2;
     const hole=place(new T.CircleGeometry(.091,24),dark,x,.004,z);hole.rotation.x=-Math.PI/2;
   }
   block(-3,.22,.05,1.86,.42,2.47,foil,.15);
-  block(-3,.45,.01,1.57,.042,2.11,surface(0x385050),.06);
+  // Crimped pouch edges and an insulating band distinguish the cell from the IC packages.
+  for(const x of [-3.9,-2.1])block(x,.18,.05,.14,.13,2.3,foil,.04);
+  block(-3,.45,.01,1.57,.042,2.11,surface(0x213d48,.16,.56),.06);
+  block(-3,.46,.86,1.80,.045,.11,foil,.02);
   mark('CELL',-3,.476,-.13,1.41);mark('+',-2.47,.477,.42,.55);
   block(3.02,.24,.14,1.69,.42,1.63,dark,.08);mark('SYS',3.02,.457,.06,1.55);
   for(let i=0;i<6;i++)for(const side of [-1,1])block(2.43+i*.23,.11,.14+side*.86,.1,.12,.33,silver,.01);
@@ -115,7 +118,7 @@ export function mountSense(host) {
     },
     dispose(){
       disposed=true;cancelAnimationFrame(frame);resize.disconnect();orbit.dispose();
-      scene.traverse(m=>{m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose();});renderer.dispose();
+      scene.traverse(m=>{m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose();});releaseEnvironment();renderer.dispose();
     }
   };
 }
