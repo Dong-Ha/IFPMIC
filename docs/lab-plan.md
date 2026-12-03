@@ -100,7 +100,7 @@ FG(Fuel Gauge) 첫 실험의 출발점은 **직전 실험에서 배터리 단자
 | 4. MUIC · PC를 꽂았다 뺄 때 | 데이터 가능한 PC 포트 또는 충전 전용 포트 선택, 연결·분리 시점 | 감지 결과, D+/D− 스위치 경로, 연결 상태를 한 단계씩 본다. 감지 도중 분리해도 뒤늦은 완료 사건이 데이터 경로를 열지 않아야 한다. USB 열거는 AP 측 후속 동작으로 표시한다. | [핸드북](https://dong-ha.github.io/IFPMIC/deep/muic/) · [코드북](https://dong-ha.github.io/IFPMIC/codebook/muic-detach/) |
 | 5. PDIC · 5 V에서 9 V로 바뀌는 순간 | Source의 고정 PDO 목록, Sink 요청, 수락·거절·전환 완료 지연 | 기존 5 V 계약에서 9 V 재협상을 관찰한다. Request→Accept 뒤 전압 전환 구간을 거쳐 PS_RDY가 도착해야 새 계약 완료로 표시한다. 거절에서는 기존 계약을 유지한다. 전압은 개념 궤적, 시간은 교육용 값으로 표시한다. | [핸드북](https://dong-ha.github.io/IFPMIC/waves/pdic/) · [코드북](https://dong-ha.github.io/IFPMIC/codebook/pdic-timeout/) |
 
-다섯 편을 마친 뒤의 확장 후보는 PD 계약 전력과 실제 배터리 충전전류를 잇는 통합 실험이다. [고정 PDO와 두 전류](https://dong-ha.github.io/IFPMIC/codebook/pd-charge-policy/)
+여덟 번째 [PD 전력 분배 실험](https://dong-ha.github.io/IFPMIC/lab/pd-power-budget/)에서는 5 V에서 9 V·2 A 고정 계약으로 넘어간 뒤 시스템 부하를 바꾼다. 기준 8.2 W에서 입력과 배터리 전류가 모두 2 A이고, 13 W에서는 입력이 2 A를 유지하는 동안 배터리는 0.8 A로 줄어든다. 4.2 W에서는 입력이 약 1.51 A로 내려가고 배터리는 2 A를 유지한다. 선택한 배터리 전류를 6분 누적 실험으로 넘긴다. [고정 PDO와 두 전류](https://dong-ha.github.io/IFPMIC/codebook/pd-charge-policy/)
 
 ## 구현 순서와 인수 기준
 
