@@ -25,3 +25,5 @@ r02에서 이 요청을 먼저 받는 장치는 `sec-direct-charger`다. `driver
 | `BUCK_OFF` | `buck_state`를 `DISABLE`로 바꾼다. `s2mf301_set_buck()`의 비활성화 분기가 벅을 끈다(390–403행). | `BAT_ONLY_MODE` |
 
 마지막으로 같은 파일의 `s2mf301_set_regmode()`를 본다. 75–87행은 CHG_CTRL0를 읽고 `REG_MODE_MASK`가 가리키는 비트에 선택한 모드 값을 넣는다. 이어 쓰기를 요청하고 레지스터를 다시 읽어 로그에 남긴다. 따라서 `turn off charger`는 드라이버가 밟은 분기를, 다시 읽은 CHG_CTRL0의 모드 비트는 칩에서 읽혀 온 설정을 확인할 때 쓴다. [어댑터와 배터리의 전력 경로](/IFPMIC/system/power-path-otg/) · [다음 장 · 과열 시 상태 보고](/IFPMIC/codebook/overheat-report/)
+
+[코드북 · 충전 타이머와 워치독](/IFPMIC/codebook/charger-timers/)

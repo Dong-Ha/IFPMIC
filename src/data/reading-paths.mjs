@@ -60,6 +60,7 @@ export const codebookSections = [
     { slug: 'codebook/charge-temperature', label: '배터리 온도와 유선 충전 제한' },
   ] },
   { label: '충전 중지와 배터리 모니터', items: [
+    { slug: 'codebook/charger-timers', label: '충전 타이머와 워치독' },
     { slug: 'codebook/charger-off-modes', label: '충전 중지와 벅 전력 경로' },
     { slug: 'codebook/overheat-report', label: '과열 시 온도·건강 상태·충전 상태' },
     { slug: 'codebook/monitor-order', label: '배터리 모니터의 검사 순서' },
