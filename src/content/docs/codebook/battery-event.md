@@ -20,3 +20,5 @@ a56x 제품 소스의 `drivers/battery/common/sec_battery.c` **5375–5391행**�
 ## 나중에 capacity를 읽으면
 
 `cat /sys/class/power_supply/battery/capacity`는 사용자가 실행한 시점의 조회다. `sec_bat_get_property()`의 일반 분기(배터리 파일 7460–7473행)는 그때 저장돼 있는 정수 잔량을 반환한다. 앞선 모니터 주기에 변경 이벤트가 발생했어도 저장값이 80이면 다시 80을 읽는다. [Android 화면에 잔량이 표시되는 과정](/IFPMIC/codebook/fuel-gauge/#android-화면에는-어떻게-이어질까)
+
+[코드북 · FG가 보내는 저잔량·저전압 경보](/IFPMIC/codebook/fg-alert/)

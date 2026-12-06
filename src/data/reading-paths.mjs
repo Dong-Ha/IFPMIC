@@ -43,6 +43,7 @@ export const codebookSections = [
   { label: 'S2MF301 기본 네 장', items: codebookChapters },
   { label: 'IP별 코드 심화', items: [
     { slug: 'codebook/battery-event', label: 'FG · 배터리 상태 변경 알림' },
+    { slug: 'codebook/fg-alert', label: 'FG · 저잔량·저전압 경보' },
     { slug: 'codebook/charger-vote', label: 'Charger · 입력전류와 충전전류 결정' },
     { slug: 'codebook/charger-ivr', label: 'Charger · IVR 이후의 입력전류 상한' },
     { slug: 'codebook/muic-detach', label: 'MUIC · PC 연결 해제와 데이터 경로' },
@@ -52,6 +53,7 @@ export const codebookSections = [
     { slug: 'codebook/charger-fg-current', label: 'Charger와 FG · 충전 목표와 측정 전류' },
     { slug: 'codebook/pc-charge-policy', label: 'MUIC와 Charger · PC 연결과 충전 정책' },
     { slug: 'codebook/pd-charge-policy', label: 'PDIC와 Charger · 고정 PDO와 두 전류' },
+    { slug: 'codebook/direct-charge-selection', label: 'Charger와 FG · 직접 충전 경로 선택' },
   ] },
   { label: '배터리 충전 상태와 온도', items: [
     { slug: 'codebook/full-charge', label: '완충 판정과 Full 표시' },
@@ -59,6 +61,7 @@ export const codebookSections = [
     { slug: 'codebook/charge-temperature', label: '배터리 온도와 유선 충전 제한' },
   ] },
   { label: '충전 중지와 배터리 모니터', items: [
+    { slug: 'codebook/charger-timers', label: '충전 타이머와 워치독' },
     { slug: 'codebook/charger-off-modes', label: '충전 중지와 벅 전력 경로' },
     { slug: 'codebook/overheat-report', label: '과열 시 온도·건강 상태·충전 상태' },
     { slug: 'codebook/monitor-order', label: '배터리 모니터의 검사 순서' },
