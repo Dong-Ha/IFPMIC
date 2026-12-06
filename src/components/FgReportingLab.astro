@@ -1,0 +1,92 @@
+---
+interface Props {
+  base: string;
+}
+const { base } = Astro.props;
+
+const observations = ['FG가 반환한 정수 잔량', '마지막 모니터 갱신', '배터리에 저장된 값', 'sysfs가 반환한 정수 잔량', '오류 로그'];
+const scenarios = [
+  {
+    name: '정수화',
+    samples: [
+      { summary: '스케일 조정 후 80.2%에서 정수 부분을 취해 80을 반환합니다.', values: ['80', '0초', '80', '80', '없음'] },
+      { summary: '새 계산값은 80.7%지만 정수 부분이 같아 다시 80을 반환합니다.', values: ['80', '60초', '80', '80', '없음'] },
+    ],
+  },
+  {
+    name: 'FG 조회 실패',
+    samples: [
+      { summary: 'FG가 잔량을 정상적으로 읽어 80을 반환합니다.', values: ['80', '0초', '80', '80', '없음'] },
+      { summary: '모니터가 FG를 다시 읽었지만 FG 내부에서 SOC를 가져오지 못해 이전 정수 잔량 80으로 응답합니다.', values: ['80 (이전 값)', '60초', '80', '80', 'failed to get soc … keep state(80)'] },
+    ],
+  },
+  {
+    name: '모니터 갱신 대기',
+    samples: [
+      { summary: '다음 모니터 실행 전에는 sysfs에서 배터리 드라이버가 저장해 둔 80을 읽습니다.', values: ['80 (0초의 반환값)', '0초', '80', '80', '없음'] },
+      { summary: '모니터가 FG를 다시 읽어 79를 저장합니다. 뒤이은 sysfs 조회에도 79가 보입니다.', values: ['79', '60초', '79', '79', '없음'] },
+    ],
+  },
+];
+---
+<details class="lab-notes reporting" id="soc-reporting">
+  <summary>더 알아보기 · 같은 80%가 계속 보이는 세 가지 이유</summary>
+  <p>세 상황 모두 첫 조회에서는 80%가 보입니다. 두 번째 조회로 옮겨 FG의 응답과 배터리에 저장된 값이 어떻게 바뀌는지 비교해 보세요. 숫자와 시각은 호출 순서를 보여 주기 위한 실험용 값입니다.</p>
+  <form class="reporting-controls">
+    <label class="field" for="reporting-case">조회 상황
+      <select id="reporting-case" name="scenario">
+        {scenarios.map(({ name }, index) => <option value={index}>{name}</option>)}
+      </select>
+    </label>
+    <fieldset>
+      <legend>조회 시점</legend>
+      <label><input name="sample" type="radio" value="0" checked /> 첫 조회</label>
+      <label><input name="sample" type="radio" value="1" /> 두 번째 조회</label>
+    </fieldset>
+  </form>
+  <p class="reporting-result" role="status">{scenarios[0].samples[0].summary}</p>
+  {scenarios.flatMap(({ samples }, scenario) => samples.map(({ summary, values }, step) => (
+    <dl class="reporting-readouts" data-scenario={scenario} data-step={step} data-summary={summary} hidden={scenario !== 0 || step !== 0}>
+      {observations.map((label, index) => (
+        <div><dt>{label}</dt><dd>{index === 4 && values[index] !== '없음' ? <code>{values[index]}</code> : values[index]}</dd></div>
+      ))}
+    </dl>
+  )))}
+  <p><a href={base + '/codebook/fuel-gauge/'}>코드북 · FG 잔량 읽기</a> · <a href={base + '/codebook/battery-event/'}>배터리 상태 변경 알림</a></p>
+</details>
+<script>
+  const reporting = document.querySelector<HTMLDetailsElement>('#soc-reporting')!;
+  const controls = reporting.querySelector('form')!;
+  const result = reporting.querySelector('.reporting-result')!;
+  const readouts = reporting.querySelectorAll<HTMLDListElement>('[data-scenario]');
+
+  function renderSelection() {
+    const selection = new FormData(controls);
+    for (const readout of readouts) {
+      const selected = readout.dataset.scenario === selection.get('scenario') &&
+        readout.dataset.step === selection.get('sample');
+      readout.hidden = !selected;
+      if (selected) result.textContent = readout.dataset.summary ?? '';
+    }
+  }
+  controls.addEventListener('change', renderSelection);
+  renderSelection();
+
+  function openFromLink() {
+    if (location.hash === '#soc-reporting') reporting.open = true;
+  }
+  window.addEventListener('hashchange', openFromLink);
+  openFromLink();
+</script>
+<style>
+  .reporting { scroll-margin-top: 6rem; }
+  .reporting-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1.5rem; }
+  .reporting-controls .field { margin: 0; }
+  .reporting-controls fieldset { min-width: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; padding: 0; border: 0; }
+  .reporting-controls legend { font-weight: 650; }
+  .reporting-controls input { accent-color: #18594c; }
+  .reporting-readouts { max-width: 44rem; margin: 0; }
+  .reporting-readouts div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: .35rem 1rem; padding: .45rem 0; border-top: 1px solid #bccdc5; }
+  .reporting-readouts dt { font-weight: 650; }
+  .reporting-readouts dd { margin: 0; overflow-wrap: anywhere; }
+</style>
