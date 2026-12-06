@@ -43,6 +43,7 @@ export const codebookSections = [
   { label: 'S2MF301 기본 네 장', items: codebookChapters },
   { label: 'IP별 코드 심화', items: [
     { slug: 'codebook/battery-event', label: 'FG · 배터리 상태 변경 알림' },
+    { slug: 'codebook/fg-alert', label: 'FG · 저잔량·저전압 경보' },
     { slug: 'codebook/charger-vote', label: 'Charger · 입력전류와 충전전류 결정' },
     { slug: 'codebook/charger-ivr', label: 'Charger · IVR 이후의 입력전류 상한' },
     { slug: 'codebook/muic-detach', label: 'MUIC · PC 연결 해제와 데이터 경로' },

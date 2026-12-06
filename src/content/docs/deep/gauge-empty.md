@@ -23,3 +23,5 @@ sidebar:
 | 팩 보호 IC | 셀 전압 → 과방전 문턱과 감지 지연 판정 → 방전 FET의 게이트 출력 |
 
 팩 보호 IC의 동작을 확인하려면 해당 제품의 과방전 기준, 지연, 방전 FET 출력을 읽어야 한다. FG의 0%만으로 그 스위치가 열렸는지 알 수 없다. 반대로 충전 쪽 끝에서 Charger가 충전을 종료한 시각과 FG가 100%를 보고한 시각도 서로 다른 회로의 출력이다. [MAX17260 보고 레지스터, 19쪽](https://www.analog.com/media/en/technical-documentation/data-sheets/max17260.pdf#page=19) · [BQ297xx 팩 보호 동작](https://www.ti.com/lit/ds/symlink/bq2970.pdf#page=16)
+
+[코드북 · FG 저잔량·저전압 경보](/IFPMIC/codebook/fg-alert/)
