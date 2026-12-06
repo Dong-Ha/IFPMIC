@@ -39,3 +39,5 @@ TPS25751 자료에서는 **그림 9-15의 요청 기록**과 **그림 9-14의 �
 ## 계측으로 이어 읽기
 
 [Power Meter·ADC · 전압이 숫자가 되기까지](../power-meter-adc/)
+
+[코드북 · PPS 연결에서 직접 충전 경로를 선택하는 조건](/IFPMIC/codebook/direct-charge-selection/)

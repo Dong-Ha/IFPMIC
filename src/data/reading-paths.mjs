@@ -53,6 +53,7 @@ export const codebookSections = [
     { slug: 'codebook/charger-fg-current', label: 'Charger와 FG · 충전 목표와 측정 전류' },
     { slug: 'codebook/pc-charge-policy', label: 'MUIC와 Charger · PC 연결과 충전 정책' },
     { slug: 'codebook/pd-charge-policy', label: 'PDIC와 Charger · 고정 PDO와 두 전류' },
+    { slug: 'codebook/direct-charge-selection', label: 'Charger와 FG · 직접 충전 경로 선택' },
   ] },
   { label: '배터리 충전 상태와 온도', items: [
     { slug: 'codebook/full-charge', label: '완충 판정과 Full 표시' },
