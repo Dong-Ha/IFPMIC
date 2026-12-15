@@ -2,27 +2,92 @@
 import BookHome from '../../layouts/BookHome.astro';
 import { defaultSettings, powerAt } from '../../lab/power';
 import { deviceScene } from '../../lab/scene';
-import '../../styles/lab.css';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+import '../../styles/explorer.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/lab/';
+const labs = [
+  ['charger-power-path', 'Charger', '시스템과 배터리의 전력 분배'],
+  ['cable-ivr', 'Charger', '케이블 저항과 입력 전압 조절'],
+  ['fuel-gauge', 'Fuel Gauge', '전류에서 잔량까지'],
+  ['muic', 'MUIC', 'PC 연결과 데이터 스위치'],
+  ['pdic', 'PDIC', '5 V에서 9 V로 바뀌는 순간'],
+  ['usb-c-orientation', 'USB-C', '플러그의 두 방향'],
+  ['fg-sense', 'Fuel Gauge', '배터리 전류를 읽는 두 감지선'],
+  ['pd-power-budget', 'PD + Charger', '9 V·2 A 계약과 배터리 전류'],
+];
 ---
-<BookHome title="IFPMIC 실험실" description="시스템 부하, 케이블 저항, 배터리 전류, USB 포트를 바꾸며 IFPMIC의 동작을 살펴보세요." menuLabel="실험 목록">
-  <section id="chapters" class="lab-index">
-    <h1>IFPMIC 실험실</h1>
-    <article class="lab-cover">
-      <div class="cover-scene" aria-hidden="true"><svg viewBox="0 0 640 340" set:html={deviceScene(powerAt(5, defaultSettings))} /></div>
-      <div class="cover-copy"><p>Charger · 전력 분배</p><h2>시스템 부하가 커지면 배터리 충전 전류는 어떻게 달라질까?</h2>
-        <p>시스템이 쓰는 전력을 늘려 보세요. 충전기 입력 전류와 배터리로 흐르는 전류가 어떻게 달라지는지 비교할 수 있습니다.</p>
-        <a class="cta" href={base + '/lab/charger-power-path/'}>전력 분배 실험 시작</a>
+<BookHome title="IFPMIC 실험실" description="스마트폰 내부를 열어 충전기에서 시스템과 배터리로 전력이 나뉘는 과정을 살펴보세요." menuLabel="실험 목록">
+  <section class="explorer" aria-label="스마트폰 전력 분배">
+    <div class="studio">
+      <div class="tools">
+        <span>IFPMIC / 01</span>
+        <div id="views" role="group" aria-label="스마트폰 보기" hidden>
+          <button data-mode="shell" aria-pressed="false">외관</button>
+          <button data-mode="inside" aria-pressed="true">내부</button>
+          <button data-mode="parts" aria-pressed="false">분해</button>
+          <button id="reset" aria-label="시점 초기화" title="시점 초기화">↺</button>
+        </div>
       </div>
-    </article>
-    <div class="lab-followups">
-      <article><h2>케이블 저항과 IVR</h2><p>케이블 저항을 높이면서 양 끝의 전압을 비교해 보세요. 어느 지점부터 충전기가 입력 전류를 줄일까요?</p><a class="cta" href={base+'/lab/cable-ivr/'}>케이블 실험 시작</a></article>
-      <article><h2>전류에서 잔량까지</h2><p>6분 동안의 전하량 변화를 읽고, 더 알아보기에서 같은 80%가 표시되는 세 가지 상황을 비교해 보세요.</p><a class="cta" href={base+'/lab/fuel-gauge/'}>잔량 실험 시작</a></article>
-      <article><h2>PC 연결과 데이터 스위치</h2><p>PC와 충전 전용 포트에 케이블을 번갈아 연결해 보세요. 같은 5 V에서도 USB 데이터 경로가 어떻게 달라지는지 볼 수 있습니다.</p><a class="cta" href={base+'/lab/muic/'}>MUIC 실험 시작</a></article>
-      <article><h2>5 V에서 9 V로 바뀌는 순간</h2><p>어댑터의 응답과 전원선 전압을 비교해 보세요. 더 알아보기에서는 PS_RDY를 기다리는 단말의 로그를 읽을 수 있습니다.</p><a class="cta" href={base+'/lab/pdic/'}>PDIC 실험 시작</a></article>
-      <article><h2>USB-C 플러그의 두 방향</h2><p>플러그를 180° 뒤집어 꽂고, 접점에서 PDIC까지 이어지는 CC 경로를 3D로 따라가 보세요.</p><a class="cta" href={base+'/lab/usb-c-orientation/'}>USB-C 3D 실험 시작</a></article>
-      <article><h2>배터리 전류를 읽는 두 감지선</h2><p>충전과 방전에서 검출 저항을 지나는 전류 방향을 바꿔 보고, 저항 양끝에서 연료 게이지까지 두 감지선을 따라가 보세요.</p><a class="cta" href={base+'/lab/fg-sense/'}>FG 3D 실험 시작</a></article>
-      <article><h2>9 V·2 A로 계약하면 배터리에도 2 A가 흐를까?</h2><p>3D 보드에서 PD 계약을 맺고 시스템 부하를 바꿔 보세요. 충전기 입력 핀과 배터리 검출 저항에서 두 전류를 비교할 수 있습니다.</p><a class="cta" href={base+'/lab/pd-power-budget/'}>PD 전력 분배 실험 시작</a></article>
+      <div id="viewport" role="img" aria-label="USB-C에서 충전기를 거쳐 시스템과 배터리로 나뉘는 전력 경로">
+        <svg id="diagram" viewBox="0 0 640 340" set:html={deviceScene(powerAt(1, defaultSettings))}/>
+      </div>
+      <div class="hint"><span id="gesture">전력 경로도</span><span>교육용 모델</span></div>
+    </div>
+    <div class="console">
+      <small>CHARGER</small>
+      <h1>스마트폰 전력 분배</h1>
+      <p>시스템이 쓰는 전력을 늘리면 배터리로 흐르는 전류는 어떻게 달라질까요?</p>
+      <div id="adjust" hidden>
+        <label for="load">시스템 부하 <output id="watts" for="load">1 W</output></label>
+        <input type="range" id="load" min="1" max="9" step="0.5" value="1"/>
+        <div class="scale"><span>1 W</span><span>5 W</span><span>9 W</span></div>
+      </div>
+      <dl aria-live="polite">
+        <div><dt>충전기 입력 · 5 V</dt><dd id="iin">2.00 A</dd></div>
+        <div><dt>배터리 충전 · 4 V</dt><dd id="ibat">2.00 A</dd></div>
+      </dl>
+      <a class="detail" href={base + labs[0][0] + '/'}>시간 그래프로 비교하기 <span>→</span></a>
+    </div>
+  </section>
+  <section id="chapters">
+    <h2>실험 목록</h2>
+    <div class="experiments">
+      {labs.map(([slug,ip,title],i) => <a href={base+slug+'/'}>
+        <small>0{i+1}</small><span>{title}<em>{ip}</em></span><b aria-hidden="true">↗</b>
+      </a>)}
     </div>
   </section>
 </BookHome>
+<script>
+  import { defaultSettings, powerAt } from '../../lab/power';
+  import { deviceScene } from '../../lab/scene';
+
+  const load = document.querySelector<HTMLInputElement>('#load')!;
+  const diagram = document.querySelector<SVGSVGElement>('#diagram')!;
+  let phone: { update: (system: number, battery: number) => void } | undefined;
+  function render() {
+    const sample = powerAt(load.valueAsNumber, defaultSettings);
+    document.querySelector('#watts')!.textContent = load.value + ' W';
+    document.querySelector('#iin')!.textContent = sample.inputCurrent.toFixed(2) + ' A';
+    document.querySelector('#ibat')!.textContent = sample.batteryCurrent.toFixed(2) + ' A';
+    if (phone) phone.update(sample.systemPower, sample.batteryPower);
+    else diagram.innerHTML = deviceScene(sample);
+  }
+  function fallback() {
+    phone = undefined;
+    diagram.style.display = '';
+    document.querySelector<HTMLElement>('#views')!.hidden = true;
+    document.querySelector('#gesture')!.textContent = '전력 경로도';
+    render();
+  }
+  document.querySelector<HTMLElement>('#adjust')!.hidden = false;
+  load.addEventListener('input', render);
+  render();
+  import('../../lab/phone.js').then(({ mountPhone }) => {
+    phone = mountPhone(document.querySelector('#viewport'), fallback);
+    diagram.style.display = 'none';
+    document.querySelector<HTMLElement>('#views')!.hidden = false;
+    document.querySelector('#gesture')!.textContent = '드래그로 회전 · 핀치로 확대';
+    render();
+  }).catch(fallback);
+</script>
