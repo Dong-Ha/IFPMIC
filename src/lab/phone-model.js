@@ -139,11 +139,14 @@ export function assemble(scene) {
   box(core,dark,-3.69,0,.346,.24,.45,.017);
   for(let i=0;i<8;i++) box(core,gold,-3.284,(i-3.5)*.064,.229,.138,.028,.058);
   box(core,metal,-4,0,.19,.19,.599,.239,.061);
-  box(core,dark,-4.126,0,.19,.136,.684,.282,.045);
-  box(core,graphite,-4.539,0,.19,.82,.715,.327,.104);
-  box(core,edge,-4.91,0,.19,.066,.687,.295);
-  for(let i=0;i<5;i++) box(core,dark,-5.006-i*.071,0,.19,.062,.412-i*.026,.289);
-  const cable=add(core,new T.CylinderGeometry(.12,.12,5,32),dark,-7.73,0,.19);
+  const plug=new T.Group();
+  core.add(plug);
+  box(plug,metal,-3.963,0,.19,.31,.53,.156,.055);
+  box(plug,dark,-4.126,0,.19,.136,.684,.282,.045);
+  box(plug,graphite,-4.539,0,.19,.82,.715,.327,.104);
+  box(plug,edge,-4.91,0,.19,.066,.687,.295);
+  for(let i=0;i<5;i++) box(plug,dark,-5.006-i*.071,0,.19,.062,.412-i*.026,.289);
+  const cable=add(plug,new T.CylinderGeometry(.12,.12,5,32),dark,-7.73,0,.19);
   cable.rotation.z=Math.PI/2;
   // Highlighted paths show functional relationships, not board routing.
   function path(color,points) {
@@ -156,5 +159,32 @@ export function assemble(scene) {
   const input=path(0x75c8ff,[[-4.08,0],[-2.95,0]]);
   const sys=path(0xffb357,[[-2.48,.47],[-2.48,1.34],[-2.28,1.54],[2,1.54],[2.18,1.36],[2.18,.79]]);
   const bat=path(0x52ffbd,[[-2.48,-.47],[-2.48,-.84],[-2.34,-.98],[-1.76,-.98]]);
-  return {frame,core,lid,sys,bat,input};
+  const cc=new T.Group(), probe=new T.Group();
+  core.add(cc,probe);
+  const signal=path(0xd596ff,[[-4.04,.14],[-3.39,.14],[-3.39,.70]]);
+  cc.add(signal);
+  const packet=disk(cc,new T.MeshBasicMaterial({color:0xffffff}),0,0,.51,.063,.019);
+  packet.visible=false;
+  function transmit(fraction) {
+    packet.visible=fraction>0 && fraction<1;
+    signal.geometry.parameters.path.getPointAt(fraction,packet.position);
+    packet.position.z=.51;
+  }
+  disk(cc,new T.MeshBasicMaterial({color:0xe5bcff}),-3.39,.14,.46,.07,.025);
+  box(cc,dark,-3.12,.94,.36,.62,.45,.14);
+  decal(cc,-3.12,.94,.44,.6,.25,c=>ink(c,'PDIC',.05,.18,.195));
+  decal(cc,-3.81,.44,.48,.46,.23,c=>ink(c,'CC1',.03,.18,.19,'#efcaff'));
+
+  // Kelvin taps on either side of the series shunt, B on the charger side.
+  box(probe,metal,-2.14,-.98,.485,.36,.18,.075);
+  box(probe,dark,-2.14,-.98,.527,.21,.18,.035);
+  for (const [x,name] of [[-2.30,'B'],[-1.98,'A']]) {
+    probe.add(path(0xffdc83,[[x,-.98],[x,-.52]]));
+    disk(probe,gold,x,-.98,.55,.046,.02);
+    decal(probe,x,-1.17,.56,.16,.18,c=>ink(c,name,.03,.15,.16));
+  }
+  box(probe,dark,-2.14,-.41,.5,.5,.26,.09);
+  decal(probe,-2.14,-.41,.552,.35,.19,c=>ink(c,'FG',.045,.16,.18));
+  cc.visible=probe.visible=false;
+  return {frame,core,lid,sys,bat,input,plug,cc,probe,transmit};
 }
