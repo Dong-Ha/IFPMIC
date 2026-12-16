@@ -1,11 +1,12 @@
 ---
 import BookHome from '../../../layouts/BookHome.astro';
 import '../../../styles/lab.css';
+import '../../../styles/lab-workbench.css';
 import '../../../styles/board-studio.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <BookHome title="USB-C 플러그의 두 방향 | IFPMIC 실험실" description="USB-C 플러그를 뒤집어 꽂고 접점에서 PDIC의 CC1과 CC2까지 이어지는 경로를 3D로 비교합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
-<article class="lab connector">
+<article class="lab workbench connector">
   <h1>USB-C 플러그의 두 방향</h1>
   <p class="lab-lede">플러그의 밝은 표시를 위로 향하게 꽂아 보세요. 뺐다가 뒤집어 꽂으면 같은 CC 접점이 단말의 어느 핀으로 이어질까요?</p>
   <div class="bench">
@@ -23,7 +24,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <section class="controls"><h2>플러그 조작</h2>
       <div class="transport"><button id="mate" disabled>꽂기</button><button id="turn" disabled>180° 뒤집기</button></div>
       <dl class="readouts"><div><dt>플러그 표시</dt><dd id="direction">위쪽</dd></div><div><dt>활성 CC 핀</dt><dd id="pin">분리됨</dd></div></dl>
-      <p id="route" role="status">플러그를 꽂으면 활성 경로가 보드 위에 표시됩니다.</p>
+      <p class="notice" id="route" role="status">플러그를 꽂으면 활성 경로가 보드 위에 표시됩니다.</p>
+      <p id="observed" aria-live="polite"></p>
       <button class="plain" id="trace" disabled>경로 따라가기</button>
     </section>
   </div>
@@ -36,6 +38,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <noscript>3D 실험을 조작하려면 JavaScript를 켜세요.</noscript>
 </article></BookHome>
 <style>
+  .connector #observed {font-size:.85rem;color:#9defcf}
   .stage3d { height:clamp(340px,42vw,475px);position:relative;overflow:hidden; }
   .stage3d :global(canvas) { width:100%;height:100%;display:block;touch-action:none; }
   .legend,.stage3d p { position:absolute;color:#f2f5ea;left:1rem;pointer-events:none; }
@@ -69,6 +72,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     byId('direction').textContent=flipped?'아래쪽':'위쪽';
     byId('pin').textContent=attached?pin:'분리됨';
     byId('route').textContent=attached?'플러그 CC → 소켓 '+pad+' → 보드 배선 → PDIC '+pin:'플러그를 꽂으면 활성 경로가 보드 위에 표시됩니다.';
+    byId('observed').textContent=seen.every(Boolean)?'두 방향을 모두 확인했습니다. 아래 표에서 접점을 비교하세요.':seen.some(Boolean)?'한 방향을 확인했습니다. 뺐다가 뒤집어 다시 꽂아 보세요.':'두 방향 중 먼저 한쪽을 꽂아 보세요.';
     for(const [i,done] of seen.entries()){
       const row=byId('result-'+i);
       row.classList.toggle('current',attached&&side===i);
