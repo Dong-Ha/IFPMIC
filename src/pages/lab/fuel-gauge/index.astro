@@ -1,13 +1,17 @@
 ---
+import LabViewer from '../../../components/LabViewer.astro';
 import BookHome from '../../../layouts/BookHome.astro';
 import FgReportingLab from '../../../components/FgReportingLab.astro';
 import LabTransport from '../../../components/LabTransport.astro';
 import '../../../styles/lab.css';
+import '../../../styles/lab-workbench.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <BookHome title="전류에서 잔량까지 | IFPMIC 실험실" description="배터리에 들어오거나 빠져나간 전하량을 계산하고, 충전 상태(SOC)가 얼마나 달라지는지 확인합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
-<article class="lab"><h1>전류에서 잔량까지</h1><p class="lab-lede">1 A로 6분 동안 방전하면 잔량이 몇 mAh 줄어들까요? 전류 조건에서 ‘1 A로 방전’을 고른 뒤, 그래프에서 시각을 바꾸며 누적 전하량과 배터리 잔량을 비교해 보세요.</p>
-<div class="bench"><section class="instrument" aria-label="배터리 전류와 충전 상태"><div class="stage gauge-stage">
+<article class="lab workbench"><h1>전류에서 잔량까지</h1><p class="lab-lede">1 A로 6분 동안 방전하면 잔량이 몇 mAh 줄어들까요? 전류 조건에서 ‘1 A로 방전’을 고른 뒤, 그래프에서 시각을 바꾸며 누적 전하량과 배터리 잔량을 비교해 보세요.</p>
+<div class="bench"><section class="instrument" aria-label="배터리 전류와 충전 상태">
+      <LabViewer focus="gauge" label="배터리 단면" />
+<div class="stage gauge-stage">
 <div class="stage-tools"><span>연료 게이지(FG) · 배터리 단면</span></div>
 <svg id="cell" class="cell" viewBox="0 0 480 200" aria-label="배터리 단자에서의 전류 방향과 배터리의 충전 상태를 보여 주는 모형" role="img">
 <path d="M139 63l16-12h239l-16 12z" fill="#d9e5e4" stroke="#648485"/>
@@ -41,6 +45,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <FgReportingLab {base} />
 <nav class="reading"><a href={base+'/lab/cable-ivr/'}>이전 실험 · 케이블 저항과 IVR</a><a href={base+'/waves/fuel-gauge/'}>핸드북 · 전류와 누적 전하량</a><a href={base+'/codebook/fuel-gauge/'}>코드북 · FG 잔량 읽기</a></nav></article></BookHome>
 <script>
+import { connectViewer } from '../../../lab/lab-viewer';
+const showDevice = connectViewer();
 import { cableAt, readCablePreset } from '../../../lab/cable';
 import { readSenseAmps } from '../../../lab/shunt';
 import { gaugeAt } from '../../../lab/gauge';
@@ -61,6 +67,8 @@ function render() {
   const currents:Record<string,number>={cable:cableAmps,discharge:-1,idle:0,manual:manual.valueAsNumber};
   const amps=currents[mode.value], seconds=time.valueAsNumber;
   const s=gaugeAt(amps,seconds,capacity.valueAsNumber,initial.valueAsNumber);
+  const gauge=node('gauge').getAttribute('aria-pressed')==='true';
+  showDevice({amps,soc:s.soc,gauge}, (gauge?'FG 감지선':'배터리 단자')+' · '+(amps<0?'방전':amps>0?'충전':'전류 없음')+' · 잔량 '+s.soc.toFixed(2)+'%');
   const originNote=mode.value==='cable'?cableNote:
     mode.value==='manual' && fromShunt!==null && amps===fromShunt?'3D 실험에서 확인한 배터리 전류를 6분 동안 일정하게 유지합니다.':'';
   node('origin').textContent=originNote;node('origin').hidden=!originNote;
@@ -89,6 +97,7 @@ for(const slider of [manual,capacity,initial]) slider.oninput=()=>seek(time.valu
 node('defaults').onclick=()=>{mode.value='cable';capacity.value='3000';initial.value='50';manual.value='0';seek(360);};
 function select(id:string) {
   for(const probe of ['terminal','gauge']) node(probe).setAttribute('aria-pressed',String(id===probe));
+  render();
   node('probe-note').textContent=id==='terminal'?'단자에서 배터리로 들어가는 전류는 양수(+), 빠져나오는 전류는 음수(−)로 표시합니다.':'남은 용량이 완충 용량의 몇 퍼센트인지 충전 상태(SOC)로 표시합니다.';
 }
 for(const id of ['terminal','gauge']) node(id).onclick=()=>select(id);
