@@ -2,30 +2,33 @@
 import BookHome from '../../../layouts/BookHome.astro';
 import { senseMilliohms } from '../../../lab/shunt';
 import '../../../styles/lab.css';
+import '../../../styles/lab-workbench.css';
 import '../../../styles/board-studio.css';
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 ---
 <BookHome title="배터리 전류를 읽는 두 감지선 | IFPMIC 실험실" description="3D 보드에서 검출 저항과 연료 게이지의 두 감지선을 따라가며 충전·방전에 따른 전압차를 비교합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
-<article class="lab sense">
+<article class="lab workbench sense">
   <h1>배터리 전류를 읽는 두 감지선</h1>
   <p class="lab-lede">충전과 방전을 번갈아 선택해 보세요. 굵은 배선의 전류가 방향을 바꿀 때, 연료 게이지(FG)가 두 단자에서 읽는 전압차는 어떻게 달라질까요?</p>
   <div class="bench">
     <section class="instrument" aria-label="배터리 양극 쪽 전류 측정 보드">
       <div id="board" class="board-stage"><div class="key board-key"><span>전류 경로</span><span>A 감지선</span><span>B 감지선</span></div><p id="loading" role="status">3D 보드를 불러오는 중입니다.</p></div>
       <div class="views" role="group" aria-label="관찰 시점"><button data-view="all" aria-pressed="true">보드 전체</button><button data-view="shunt" aria-pressed="false">검출 저항</button><button data-view="inputs" aria-pressed="false">FG 입력</button></div>
+      <div id="polarity" aria-hidden="true"><span>배터리 A</span><b id="flow"></b><span>B 시스템</span></div>
       <p class="hint">드래그로 회전하고 휠이나 두 손가락으로 확대할 수 있습니다. CELL은 배터리, SYS는 시스템 쪽입니다.</p>
     </section>
     <section class="controls"><h2>배터리 전류</h2>
       <div class="transport" role="group" aria-label="전류 조건"><button data-amps="1" aria-pressed="true">1 A 충전</button><button data-amps="0" aria-pressed="false">전류 0</button><button data-amps="-1" aria-pressed="false">1 A 방전</button></div>
       <div class="control"><label for="amps">설정 전류 <output id="setting" for="amps">+1.0 A</output></label><input type="range" id="amps" min="-2" max="2" value="1" step="0.1"/><div class="bounds"><span>−2 A · 방전</span><span>+2 A · 충전</span></div></div>
       <dl class="readouts"><div><dt>전압차 (B − A)</dt><dd id="mv">+10 mV</dd></div><div><dt>FG가 환산한 전류</dt><dd id="measured">+1.0 A</dd></div></dl>
-      <p id="direction" role="status">시스템 쪽 B에서 배터리 쪽 A로 전류가 흐릅니다.</p>
+      <p class="notice" id="direction" role="status">시스템 쪽 B에서 배터리 쪽 A로 전류가 흐릅니다.</p>
+  <section class="tap-panel"><h2>감지선 따라가기</h2>
+    <div class="transport" role="group" aria-label="강조할 감지선"><button data-tap="both" aria-pressed="true">두 선 함께</button><button data-tap="A" aria-pressed="false">A · 배터리 쪽</button><button data-tap="B" aria-pressed="false">B · 시스템 쪽</button></div>
+    <p id="tap-note" class="notice" role="status">두 가는 선은 저항 양끝을 FG의 두 입력에 각각 연결합니다. 충전과 방전이 바뀌어도 감지선의 연결은 그대로입니다.</p>
+  </section>
     </section>
   </div>
-  <section class="timeline"><h2>감지선 따라가기</h2>
-    <div class="transport" role="group" aria-label="강조할 감지선"><button data-tap="both" aria-pressed="true">두 선 함께</button><button data-tap="A" aria-pressed="false">A · 배터리 쪽</button><button data-tap="B" aria-pressed="false">B · 시스템 쪽</button></div>
-    <p id="tap-note" role="status">두 가는 선은 저항 양끝을 FG의 두 입력에 각각 연결합니다. 충전과 방전이 바뀌어도 감지선의 연결은 그대로입니다.</p>
-  </section>
+
   <details class="lab-notes"><summary>왜 방전하면 음수가 될까요?</summary><p>이 실험은 배터리 양극 쪽에 둔 {senseMilliohms} mΩ 저항을 사용합니다. FG는 시스템 쪽 B의 전압에서 배터리 쪽 A의 전압을 빼고, 그 차이를 저항값으로 나누어 전류를 구합니다. 충전할 때는 B가 더 높고, 방전할 때는 A가 더 높습니다. 1 A로 방전하면 전압차는 −10 mV, 환산 전류는 −1 A입니다.</p>
     <p>화살표는 배터리를 드나드는 전류의 방향입니다. 두 감지선은 저항 단자의 전압을 읽습니다. 보드에는 이 경로를 관찰하는 데 필요한 부품을 표시했습니다.</p>
     <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/MAX17260.pdf">ADI MAX17260 · 검출 저항과 감지선 배치</a></details>
@@ -42,6 +45,9 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
   .views { display:flex;gap:.4rem;flex-wrap:wrap;padding:.75rem .85rem 0; }
   .views button { padding:.4rem .65rem; }.sense button[aria-pressed=true]{background:#225e52;color:white;}
   .hint { margin:.6rem .85rem .9rem;font-size:.82rem;line-height:1.5;color:#526660; }
+  #polarity { display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 16px;padding:14px;border-radius:10px;background:#0c1b23;font-size:.88rem }
+  #flow {color:#97f2d3;text-align:center}
+  .tap-panel {margin-top:1.4rem;border-top:1px solid #ffffff22;padding-top:1rem}
   #direction {line-height:1.65;}
 </style>
 <script>
@@ -59,6 +65,7 @@ function render(){
   const amps=slider.valueAsNumber, result=senseReading(amps);
   const display=signed(amps,1)+' A';
   byId('setting').textContent=display;slider.setAttribute('aria-valuetext',display);
+  byId('flow').textContent=amps===0?'0 A':amps>0?'← '+display+' ←':'→ '+display+' →';
   byId('mv').textContent=signed(result.millivolts,0)+' mV';
   byId('measured').textContent=signed(result.measuredAmps,1)+' A';
   byId('direction').textContent=amps>0?'충전 중입니다. 시스템 쪽 B에서 배터리 쪽 A로 전류가 흐릅니다.':amps<0?'방전 중입니다. 배터리 쪽 A에서 시스템 쪽 B로 전류가 흐릅니다.':'전류가 0 A이므로 두 단자의 전압이 같습니다.';
