@@ -107,7 +107,30 @@ function cableEnds({core,cable,input}) {
   };
 }
 
+function batteryLevel({core,plug,bat,input,probe}) {
+  input.visible=plug.visible=false;
+  const level=new T.Mesh(new T.BoxGeometry(2.85,.52,.045).translate(1.425,0,0),new T.MeshBasicMaterial());
+  level.position.set(-1.54,.02,.49);
+  const track=new T.Mesh(new T.BoxGeometry(2.99,.66,.04),new T.MeshBasicMaterial({color:0x111e26}));
+  track.position.set(-.115,.02,.46);
+  const arrow=new T.Mesh(new T.ConeGeometry(.095,.22,16),new T.MeshBasicMaterial());
+  arrow.position.set(-2.01,-.98,.59);
+  core.add(track,level,arrow);
+  return ({amps,soc,gauge})=>{
+    const color=amps<0?0xffb565:0x80f4ce;
+    level.scale.x=soc/100;
+    level.visible=soc>0;
+    level.material.color.setHex(color);
+    arrow.visible=bat.visible=amps!==0;
+    arrow.rotation.z=amps<0?Math.PI/2:-Math.PI/2;
+    arrow.material.color.setHex(color);
+    bat.material.color.setHex(color);
+    probe.visible=gauge;
+  };
+}
+
 const views={
+  gauge: { target:[-.74,0,.22], zoom:1.62, setup:batteryLevel },
   cable: { target:[-5.5,0,.2], zoom:1.42, setup:cableEnds },
   charger: { target:[-.38,0,.25], zoom:1.15, setup:distribution },
   pdic: { target:[-3.5,.33,.24], zoom:2.3, setup:pdSignal },
