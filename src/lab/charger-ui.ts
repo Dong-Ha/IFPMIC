@@ -1,3 +1,4 @@
+import { connectViewer } from './lab-viewer';
 import { bindSceneControls } from './scene-controls';
 import { changeTick, endTick, ticksPerSecond, defaultSettings, sampleAt } from './power';
 import { deviceScene, initialView, type Probe } from './scene';
@@ -5,6 +6,7 @@ import { deviceScene, initialView, type Probe } from './scene';
 export function startLab() {
   const root = document.getElementById('charger-lab');
   if (!root) return;
+  const showDevice=connectViewer();
   function get<T extends Element = HTMLElement>(id: string): T {
     return root!.querySelector<T>('#' + id)!;
   }
@@ -17,6 +19,8 @@ export function startLab() {
   let lastSceneTick = -1;
   const sample = () => tick < changeTick ? before : after;
   function drawScene() {
+    const s=sample();
+    showDevice({...s,probe}, (probe==="input"?"충전기 입력":"배터리 단자")+" 측정 중 · 시스템 "+s.systemPower.toFixed(2)+" W · 배터리 "+s.batteryPower.toFixed(2)+" W");
     device.innerHTML = deviceScene(sample(), view.yaw, view.tilt, probe);
     lastSceneTick = tick < changeTick ? 0 : changeTick;
   }

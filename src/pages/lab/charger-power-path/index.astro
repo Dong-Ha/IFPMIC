@@ -1,8 +1,10 @@
 ---
+import LabViewer from '../../../components/LabViewer.astro';
 import BookHome from '../../../layouts/BookHome.astro';
 import { defaultSettings, powerAt } from '../../../lab/power';
 import { deviceScene } from '../../../lab/scene';
 import '../../../styles/lab.css';
+import '../../../styles/lab-workbench.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const settings = [
   { id:'load', label:'시스템 부하', unit:'W', min:1, max:5, value:1 },
@@ -11,11 +13,13 @@ const settings = [
 ];
 ---
 <BookHome title="Charger 전력 분배 | IFPMIC 실험실" description="시스템 부하를 바꾸면서 충전기 입력 전류와 배터리 충전 전류를 비교합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
-  <article id="charger-lab" class="lab">
+  <article id="charger-lab" class="lab workbench">
     <h1>Charger 전력 분배</h1>
     <p class="lab-lede">기본 설정에서 목표 충전 전류는 2 A입니다. 시스템 부하를 1 W에서 5 W로 올려 보세요. 배터리에 흐르는 전류는 얼마인가요?</p>
     <div class="bench">
       <section class="instrument" aria-label="단말 모형과 측정 계기">
+      <LabViewer focus="charger" label="전력 경로" />
+
         <div class="stage">
           <div class="stage-tools"><span>단말 내부 · 교육용 모형</span>
             <div role="group" aria-label="단말 모형의 시점 조절"><button id="left" aria-label="왼쪽으로 회전">↶</button><button id="view-reset">기본 시점</button><button id="right" aria-label="오른쪽으로 회전">↷</button></div>
