@@ -31,6 +31,14 @@ const labs = [
       <div id="viewport" role="img" aria-label="USB-C에서 충전기를 거쳐 시스템과 배터리로 나뉘는 전력 경로">
         <svg id="diagram" viewBox="0 0 640 340" set:html={deviceScene(powerAt(1, defaultSettings))}/>
       </div>
+      <div id="focus-tools" hidden>
+        <div role="group" aria-label="부품 확대">
+          <button data-mode="port" aria-pressed="false" data-caption="USB-C 단자로 들어온 5 V 전원이 파란 경로를 따라 충전기에 도달합니다.">USB-C</button>
+          <button data-mode="charger" aria-pressed="false" data-caption="충전기가 시스템(주황색)과 배터리(초록색)에 전력을 나눠 공급합니다.">충전기</button>
+          <button data-mode="battery" aria-pressed="false" data-caption="시스템 부하를 9 W까지 높이면 배터리를 충전할 전력이 남지 않습니다.">배터리</button>
+        </div>
+        <p id="focus-caption" aria-live="polite"></p>
+      </div>
       <div class="hint"><span id="gesture">전력 경로도</span><span>교육용 모델</span></div>
     </div>
     <div class="console">
@@ -77,6 +85,7 @@ const labs = [
     phone = undefined;
     diagram.style.display = '';
     document.querySelector<HTMLElement>('#views')!.hidden = true;
+    document.querySelector<HTMLElement>('#focus-tools')!.hidden = true;
     document.querySelector('#gesture')!.textContent = '전력 경로도';
     render();
   }
@@ -87,6 +96,7 @@ const labs = [
     phone = mountPhone(document.querySelector('#viewport'), fallback);
     diagram.style.display = 'none';
     document.querySelector<HTMLElement>('#views')!.hidden = false;
+    document.querySelector<HTMLElement>('#focus-tools')!.hidden = false;
     document.querySelector('#gesture')!.textContent = '드래그로 회전 · 핀치로 확대';
     render();
   }).catch(fallback);

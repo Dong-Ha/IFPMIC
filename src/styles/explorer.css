@@ -1,6 +1,6 @@
 main.wrap:has(.explorer) { width:min(1320px,94%); margin-top:clamp(12px,3vw,40px) }
 .explorer { display:grid; grid-template-columns:minmax(0,1fr) 320px; background:#10191f; color:#f1f6f8; border-radius:20px; overflow:hidden }
-.studio { display:grid; grid-template-rows:auto 1fr auto; background:radial-gradient(ellipse at 48% 45%,#304453,#111c24 76%); min-width:0 }
+.studio { display:grid; grid-template-rows:auto 1fr auto auto; background:radial-gradient(ellipse at 48% 45%,#304453,#111c24 76%); min-width:0 }
 .tools,.hint,.console label,.scale,.console dl div,.detail { display:flex; align-items:center; justify-content:space-between }
 .tools,.hint { padding:18px 24px; color:#bed0db; font-size:.8rem }
 .tools>span, .explorer small, .experiments small { font:600 12px monospace; letter-spacing:.12em }
@@ -43,3 +43,9 @@ main.wrap:has(.explorer) { width:min(1320px,94%); margin-top:clamp(12px,3vw,40px
   .console h1 { font-size:1.45rem; margin:6px 0 }
 }
 #diagram { background:#e9f0ee; border-radius:12px }
+#focus-tools { text-align:center; padding:0 12px }
+#focus-tools button { font:600 .84rem system-ui; cursor:pointer; color:#dae7ed; border:1px solid #ffffff30; padding:10px 16px; border-radius:22px; background:#0e1a23; margin:2px }
+#focus-tools button:hover { border-color:#72ecc2 }
+#focus-tools button[aria-pressed=true] { color:#102d30; background:#9deed2 }
+#focus-caption { font-size:.86rem; color:#d9e9ec; margin:10px auto 0; line-height:1.6 }
+#focus-caption:empty { display:none }
