@@ -1,0 +1,32 @@
+/* The instrument and controls share a dark surface. Printed plots stay light. */
+main.wrap:has(.workbench) { width:min(1320px,94%) }
+.lab.workbench { margin-top:clamp(18px,2.6vw,36px) }
+.lab.workbench h1 { font-size:clamp(1.65rem,3.2vw,2.65rem); line-height:1.22; letter-spacing:-.055em }
+.lab.workbench .lab-lede { margin-bottom:1.1rem; max-width:75ch }
+.lab.workbench .bench { grid-template-columns:minmax(0,1fr) clamp(305px,29vw,375px); background:#10191f; color:#eef7fb; border:0; border-radius:18px }
+.workbench .bench .instrument { min-width:0; background:#16242e }
+.workbench .bench .controls { border-color:#ffffff20; padding:clamp(18px,2vw,28px); min-width:0 }
+.workbench .bench .controls h2 { letter-spacing:-.04em }
+.workbench .bench .controls :is(p,small,dt,.bounds,summary),.workbench .bench .instrument .hint { color:#c0d1d9; line-height:1.6 }
+.workbench .bench .controls :is(output,dd) { color:#91efce }
+.workbench .bench .controls :is(div,dl,dt,dd) { border-color:#ffffff24 }
+.workbench .bench input { accent-color:#8cebc8 }
+.workbench .bench :is(.controls,.views,.camera,.viewbar) :is(button,select) { color:#eaf4fa; background:#1d303b; border:1px solid #4a626e; border-radius:9px; min-height:40px; font-size:.9rem }
+.workbench .bench :is(.controls,.views,.camera,.viewbar) button:enabled:hover { border-color:#92efd2 }
+.workbench .bench :is(.controls,.views,.camera,.viewbar) button:is([aria-pressed=true],#mate,#run,#play,#attach) { background:#9defcf; color:#102d30; border-color:transparent }
+.workbench .bench .views { display:flex; flex-wrap:wrap; gap:6px; padding:12px 16px }
+.workbench .bench .views button { padding:6px 12px }
+.workbench .bench .board-stage { height:clamp(370px,37vw,520px); background:radial-gradient(ellipse at 45% 42%,#354c5b,#111c24 80%) }
+.workbench .bench .hint { margin:0 16px 14px; font-size:.82rem }
+.workbench .bench :focus-visible { outline:3px solid #ffc46c; outline-offset:2px }
+.workbench .bench .controls .readouts { background:transparent; padding:0 }
+.workbench .bench .controls .readouts div { background:transparent; padding:12px 0 }
+.workbench .bench .controls .readouts dd { font-variant-numeric:tabular-nums }
+.workbench .bench .controls .notice { font-size:.91rem; border-left:3px solid #80e6c7; padding:0 0 0 12px }
+@media(max-width:820px) {
+  .lab.workbench .bench { grid-template-columns:minmax(0,1fr) }
+  .workbench .bench .board-stage { height:clamp(255px,65vw,390px) }
+  .workbench .bench .controls { border:0; border-top:1px solid #ffffff20 }
+  .workbench .bench .views { padding:10px; gap:5px }
+  .workbench .bench .views button { padding:5px 9px; font-size:.8rem }
+}
