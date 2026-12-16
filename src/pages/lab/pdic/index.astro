@@ -1,7 +1,9 @@
 ---
+import LabViewer from '../../../components/LabViewer.astro';
 import BookHome from '../../../layouts/BookHome.astro';
 import { pdSteps } from '../../../lab/pdic';
 import '../../../styles/lab.css';
+import '../../../styles/lab-workbench.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const logRows = [
   { phase:'전환 대기 진입', normal:'usbpd_policy_snk_transition_sink', timeout:'usbpd_policy_snk_transition_sink', kind:'함수 진입 로그', read:'두 열의 첫 줄은 같습니다. 단말이 Accept를 처리한 뒤 전원 전환 대기에 들어갔다는 단서입니다. 이 함수는 진입을 기록한 뒤 타이머를 시작합니다.', lines:'1386행, 1433–1440행' },
@@ -10,7 +12,7 @@ const logRows = [
 ];
 ---
 <BookHome title="PDIC · 5 V에서 9 V로 바뀌는 순간 | IFPMIC 실험실" description="고정 전원 재협상의 메시지와 VBUS 전압을 비교하고, 정상 전환과 타임아웃의 드라이버 로그를 읽습니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
-<article class="lab pd">
+<article class="lab workbench pd">
 <h1>5 V에서 9 V로 바뀌는 순간</h1>
 <p class="lab-lede">어댑터가 9 V 요청을 수락하면 단말은 언제부터 새 전원을 쓸 수 있을까요?</p>
 <div class="tabbar" role="tablist" aria-label="PDIC 실험">
@@ -20,8 +22,10 @@ const logRows = [
 <section id="sim" role="tabpanel" aria-labelledby="tab-sim">
   <div class="bench">
     <section class="instrument monitor">
-      <h2>PD 메시지와 전원선</h2>
-      <p>단계를 선택해 구성 채널(CC)의 메시지와 같은 시점의 전원선(VBUS) 전압을 비교해 보세요.</p>
+      <LabViewer focus="pdic" label="CC 신호" />
+
+      <div class="stage"><h2>PD 메시지와 전원선</h2>
+      <p>단계를 선택해 구성 채널(CC)의 메시지와 같은 시점의 전원선(VBUS) 전압을 비교해 보세요.</p></div>
       <div class="stages" id="events" aria-label="관찰 단계">{pdSteps('normal').map((s,i)=><button data-index={i} aria-pressed={i===0}>{s.label}</button>)}</div>
       <svg viewBox="0 0 480 160" role="img" aria-labelledby="plot-title" class="lab-chart"><title id="plot-title">교육용 VBUS 전압 변화</title>
         {[5,7,9].map(v=><g><line x1="48" x2="450" y1={124-(v-5)*25} y2={124-(v-5)*25} stroke="#b7c9c3"/><text x="37" y={128-(v-5)*25} text-anchor="end">{v} V</text></g>)}
@@ -62,7 +66,10 @@ const logRows = [
   .tabbar button,.stages :global(button),.inspect { padding:.55rem .75rem; }
   .tabbar button { border:0; border-radius:0; }
   .tabbar [aria-selected=true] { box-shadow:inset 0 -3px #23695b; color:#145648; font-weight:bold; }
-  .pd .monitor { padding:clamp(1rem,3vw,2rem); background:#edf4f0; }
+  .pd .monitor .stage {padding:1rem}
+  .monitor .lab-chart { background:#edf4f0; max-height:205px }
+  .monitor small {display:block;padding:10px 16px}
+  .monitor .stages {margin:10px 16px;color:#162e30}
   .stages { margin:1rem 0; }
   .pd :global(.stages button[aria-pressed=true]),.inspect[aria-pressed=true] { background:#215d50; color:white; }
   .pd p { line-height:1.65; }
@@ -77,6 +84,8 @@ const logRows = [
   @media(max-width:520px){ .traces td,.traces th { padding:.45rem .25rem; font-size:.8rem; } .inspect { padding:.4rem .2rem; } }
 </style>
 <script>
+import { connectViewer } from '../../../lab/lab-viewer';
+const showDevice = connectViewer();
 import { pdSteps, type Scenario } from '../../../lab/pdic';
 
 const get = (id:string) => document.getElementById(id)!;
@@ -97,6 +106,7 @@ function pause() {
 function show(next:number) {
   index = next;
   const s = steps[index];
+  showDevice(s, s.label+' · '+s.direction+' · VBUS '+s.volts+' V');
   for (const el of events.querySelectorAll<HTMLButtonElement>('button')) el.setAttribute('aria-pressed', String(Number(el.dataset.index) === index));
   get('phase').textContent = s.label;
   get('volts').textContent = s.volts+' V';

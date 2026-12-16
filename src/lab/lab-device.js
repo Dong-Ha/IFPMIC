@@ -43,7 +43,28 @@ function dataSwitch({core,plug,input}) {
   };
 }
 
+function pdSignal({cc,input,transmit},draw) {
+  cc.visible=true;
+  let frame;
+  return step=>{
+    cancelAnimationFrame(frame);
+    input.material.color.setHex(step.volts===9?0x78efff:step.volts===7?0x62baff:0x428dc7);
+    const reverse=step.direction==='단말 → 어댑터';
+    transmit(0);
+    if((!reverse && step.direction!=='어댑터 → 단말') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start=performance.now();
+    function signal(now) {
+      const t=T.MathUtils.clamp((now-start)/740,0,1);
+      transmit(reverse?1-t:t);
+      draw();
+      if(t<1) frame=requestAnimationFrame(signal);
+    }
+    frame=requestAnimationFrame(signal);
+  };
+}
+
 const views={
+  pdic: { target:[-3.5,.33,.24], zoom:2.3, setup:pdSignal },
   muic: { target:[-2.49,.46,.3], zoom:1.72, setup:dataSwitch },
 };
 
@@ -55,7 +76,7 @@ export function mountDevice(root,drawing,fallback) {
   const model=assemble(scene);
   model.lid.visible=model.sys.visible=model.bat.visible=false;
   const {target,zoom,setup}=views[root.dataset.focus];
-  const update=setup(model);
+
   const camera=new T.OrthographicCamera(-5,5,3,-3,.1,80);
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.enablePan=false;
@@ -64,6 +85,7 @@ export function mountDevice(root,drawing,fallback) {
   host.append(renderer.domElement);
   root.hidden=false;
   const draw=()=>{ if(!host.hidden) renderer.render(scene,camera); };
+  const update=setup(model,draw);
   function fit() {
     const w=host.clientWidth,h=host.clientHeight;
     if(!w||!h) return;
