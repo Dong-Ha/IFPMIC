@@ -1,12 +1,13 @@
 ---
 import BookHome from '../../../layouts/BookHome.astro';
 import '../../../styles/lab.css';
+import '../../../styles/lab-workbench.css';
 import '../../../styles/board-studio.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/,'');
 ---
 <BookHome title="9 V·2 A로 계약하면 배터리에도 2 A가 흐를까? | IFPMIC 실험실" description="하나의 3D 보드에서 USB PD 계약을 맺고 시스템 부하를 바꾸며 충전기 입력 전류와 배터리 충전 전류를 비교합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
-<article class="lab budget">
-  <h1>9 V·2 A로 계약하면<br/>배터리에도 2 A가 흐를까?</h1>
+<article class="lab workbench budget">
+  <h1>9 V·2 A로 계약하면 배터리에도 2 A가 흐를까?</h1>
   <p class="lab-lede">USB-C에서 배터리까지 전력이 흐르는 길을 따라가 보세요. 같은 어댑터를 연결한 채 시스템이 쓰는 전력만 늘리면 두 전류계는 각각 얼마를 가리킬까요?</p>
   <div class="bench">
     <section class="instrument" aria-label="USB-C부터 배터리까지의 전력 경로">
@@ -32,6 +33,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/,'');
         <p id="loading">3D 보드를 불러오는 중입니다.</p>
       </div>
       <div class="views" role="group" aria-label="관찰 시점"><button data-view="all" aria-pressed="true">보드 전체</button><button data-view="input" aria-pressed="false">충전기 입력 핀</button><button data-view="battery" aria-pressed="false">배터리 검출 저항</button></div>
+  <dl class="current-meters">
+    <div><dt>계약 전류 상한</dt><dd id="limit">2.00 A</dd><small id="contract">5 V 계약</small></div>
+    <div><dt>충전기 입력 전류</dt><dd id="iin">2.00 A</dd><small>USB-C → CHG</small></div>
+    <div><dt>배터리 충전 전류</dt><dd id="ibat">0.20 A</dd><small>검출 저항 → CELL</small></div>
+  </dl>
       <p class="hint" id="view-note">배선의 굵기는 각 경로의 전력을 나타냅니다. 드래그하면 보드를 돌릴 수 있습니다.</p>
     </section>
     <section class="controls" aria-label="실험 조건">
@@ -45,14 +51,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/,'');
         <button data-load="8.2" aria-pressed="true" disabled>기준 · 8.2 W</button>
         <button data-load="13" aria-pressed="false" disabled>높음 · 13 W</button>
       </div>
-      <p id="load-note">9 V 계약을 마치면 부하를 바꿀 수 있습니다.</p>
+      <div class="split" aria-hidden="true"><span id="sys-share"></span><span id="bat-share"></span></div>
+      <p id="watts"></p>
+      <p class="notice" id="load-note">9 V 계약을 마치면 부하를 바꿀 수 있습니다.</p>
     </section>
   </div>
-  <dl class="current-meters">
-    <div><dt>계약 전류 상한</dt><dd id="limit">2.00 A</dd><small id="contract">5 V 계약</small></div>
-    <div><dt>충전기 입력 전류</dt><dd id="iin">2.00 A</dd><small>USB-C → CHG</small></div>
-    <div><dt>배터리 충전 전류</dt><dd id="ibat">0.20 A</dd><small>검출 저항 → CELL</small></div>
-  </dl>
+
   <details class="lab-notes"><summary>같은 계약에서 두 전류가 달라지는 이유</summary>
     <p>계약 전류는 충전기 입력 쪽에서 쓸 수 있는 상한입니다. 이 모델에서 충전기는 배터리 전압을 4 V, 변환 효율을 90%, 충전 전류 목표를 2 A로 유지합니다. 계약 상한과 충전 목표는 각각 따로 정한 값입니다.</p>
     <p>9 V에서 입력 한도인 2 A를 모두 쓰면 입력 전력은 18 W이고, 변환 후 시스템과 배터리에 나눌 수 있는 전력은 16.2 W입니다. 시스템이 13 W를 쓰면 배터리에는 3.2 W가 남아 0.8 A로 충전됩니다. 부하가 낮으면 충전기가 목표에 필요한 만큼만 입력에서 가져옵니다.</p>
@@ -78,6 +82,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/,'');
   .current-meters div {padding:clamp(.45rem,2vw,1.2rem);background:#f3f6f3;}.current-meters div+div{border-left:1px solid #bdcdca;}
   .current-meters dt,.current-meters small{font-size:clamp(.68rem,1.7vw,.88rem);}.current-meters dd{margin:.25rem 0;font:650 clamp(1.25rem,3.2vw,2.4rem) system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .current-meters div:nth-child(2) dd{color:#285a7a}.current-meters div:nth-child(3) dd{color:#096a60;}
+  .budget .state strong {color:#d6baff}
+  .budget .current-meters {border:none;border-radius:0;margin:.5rem 0}
+  .budget .current-meters div {background:#10202a;border-color:#344951}
+  .budget .current-meters div:nth-child(2) dd {color:#8ccfff}
+  .budget .current-meters div:nth-child(3) dd {color:#8cf2cf}
+  .split {height:9px;display:flex;border-radius:8px;overflow:hidden;background:#334751;margin-top:18px}
+  #sys-share {background:#f4b068}
+  #bat-share {background:#62efd0}
+  #watts {font-size:.85rem}
+  @media(max-width:480px){.budget .current-meters dd {font-size:1.04rem}}
   .reading [hidden]{display:none;}
 </style>
 <script>
@@ -105,6 +119,10 @@ function render(){
   const step=steps[phase], ready=phase===last;
   const steady=phase===0||ready;
   const sample=steady?powerAt(load,defaultSettings,step.volts):null;
+  const total=sample ? sample.systemPower+sample.batteryPower : 0;
+  node('sys-share').style.width=sample&&total ? 100*sample.systemPower/total+'%' : '0%';
+  node('bat-share').style.width=sample&&total ? 100*sample.batteryPower/total+'%' : '0%';
+  node('watts').textContent=sample ? '변환 후 · 시스템 '+sample.systemPower.toFixed(1)+' W / 배터리 '+sample.batteryPower.toFixed(1)+' W' : '전환 중에는 전력 분배를 표시하지 않습니다.';
   node('event').textContent=step.label;
   node('event-note').textContent=step.note;
   node('volts').textContent=step.volts+' V';
