@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { lightBench } from './board-studio.js';
 import { assemble } from './phone-model.js';
@@ -82,7 +83,32 @@ function distribution({core,input,sys,bat}) {
   };
 }
 
+function cableEnds({core,cable,input}) {
+  const point=marker(core);
+  const adapter=new T.Mesh(new RoundedBoxGeometry(1.48,1.55,.82,3,.17),new T.MeshStandardMaterial({color:0xdce3e9}));
+  adapter.position.set(-8.06,0,.19);
+  core.add(adapter);
+  const stamp=document.createElement('canvas');
+  stamp.width=256; stamp.height=128;
+  const ctx=stamp.getContext('2d');
+  ctx.font='bold 86px monospace'; ctx.fillStyle='#355166';
+  ctx.fillText('5 V',50,96);
+  const label=new T.Mesh(new T.PlaneGeometry(1.08,.54),new T.MeshBasicMaterial({map:new T.CanvasTexture(stamp),transparent:true}));
+  label.position.set(-8.06,0,.603); core.add(label);
+  cable.scale.y=.43;
+  cable.position.x=-6.30;
+  const rail=new T.Mesh(new T.BoxGeometry(3.32,.062,.062),new T.MeshBasicMaterial());
+  rail.position.set(-5.7,0,.43);
+  core.add(rail);
+  return ({pin,power,probe})=>{
+    rail.material.color.setHex(0x78ccff).lerp(new T.Color(0xffb145),Math.min(1,(5-pin)/.5));
+    input.material.color.setHex(0x78ccff).multiplyScalar(power.inputCurrent/2);
+    point(probe==='adapter'?-7.33:-3,0);
+  };
+}
+
 const views={
+  cable: { target:[-5.5,0,.2], zoom:1.42, setup:cableEnds },
   charger: { target:[-.38,0,.25], zoom:1.15, setup:distribution },
   pdic: { target:[-3.5,.33,.24], zoom:2.3, setup:pdSignal },
   muic: { target:[-2.49,.46,.3], zoom:1.72, setup:dataSwitch },
@@ -121,9 +147,10 @@ export function mountDevice(root,drawing,fallback) {
     host.hidden=name==='drawing';
     drawing.hidden=!host.hidden;
     if(host.hidden) return;
-    controls.target.fromArray(name==='all'?[0,0,0]:target);
+    const wide=root.dataset.focus==='cable';
+    controls.target.fromArray(name==='all'?[wide?-2.4:0,0,0]:target);
     camera.position.set(...(name==='top'?[0,0,16]:[-2,-6,16])).add(controls.target);
-    camera.zoom=name==='all'?1:zoom;
+    camera.zoom=name==='all'?(wide ? .72 : 1):zoom;
     controls.update(); fit();
   }
   buttons.forEach(b=>b.onclick=()=>select(b.dataset.camera));

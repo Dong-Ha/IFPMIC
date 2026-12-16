@@ -1,9 +1,11 @@
 ---
+import LabViewer from '../../../components/LabViewer.astro';
 import BookHome from '../../../layouts/BookHome.astro';
 import LabTransport from '../../../components/LabTransport.astro';
 import { cableAt } from '../../../lab/cable';
 import { deviceScene, initialView } from '../../../lab/scene';
 import '../../../styles/lab.css';
+import '../../../styles/lab-workbench.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const initial = cableAt(10);
 const stage = deviceScene(initial.power,initialView.yaw,initialView.tilt,'input',{adapter:5,pin:initial.pin});
@@ -12,10 +14,12 @@ const y = (volts:number) => 130 - 106*(volts-4);
 const path = (key:'pin'|'unregulated') => samples.map((s,i)=>(i?'L':'M')+(52+i*9.6)+' '+y(s[key])).join(' ');
 ---
 <BookHome title="케이블 저항과 IVR | IFPMIC 실험실" description="케이블 저항을 바꾸며 어댑터 출력 전압과 충전기 입력 전압을 비교합니다." menuHref={base+'/lab/'} menuLabel="실험 목록">
-<article class="lab">
+<article class="lab workbench">
 <h1>케이블 저항과 IVR</h1>
 <p class="lab-lede">어댑터는 5 V를 공급합니다. 케이블 저항을 높여 충전기 입력 핀의 전압을 낮춰 보세요. 입력 전압 조절(IVR)은 몇 Ω에서 시작될까요?</p>
 <div class="bench"><section class="instrument" aria-label="케이블 양 끝의 측정점">
+      <LabViewer focus="cable" label="케이블 양 끝" />
+
 <div class="stage"><div class="stage-tools"><span>측정 위치 · 단말 모형</span><div><button id="left" aria-label="왼쪽으로 회전">↶</button><button id="view-reset">기본 시점</button><button id="right" aria-label="오른쪽으로 회전">↷</button></div></div>
 <svg id="device" viewBox="0 0 640 335" role="img" aria-label="어댑터 출력 단자와 충전기 입력 핀을 연결하는 케이블" set:html={stage}></svg>
 <p>모형이나 아래 계기에서 어댑터 출력과 충전기 입력 핀을 번갈아 선택해 보세요.</p></div>
@@ -39,6 +43,8 @@ const path = (key:'pin'|'unregulated') => samples.map((s,i)=>(i?'L':'M')+(52+i*9
 <a id="to-fg" class="cta" href={base+'/lab/fuel-gauge/?r=10'}>이 조건의 배터리 전류로 6분 충전해 보기</a>
 <nav class="reading"><a href={base+'/lab/charger-power-path/'}>이전 실험 · 전력 분배</a><a href={base+'/codebook/charger-ivr/'}>코드북 · IVR 이후의 입력 전류 상한</a></nav></article></BookHome>
 <script>
+import { connectViewer } from '../../../lab/lab-viewer';
+const showDevice = connectViewer();
 import { cableAt } from '../../../lab/cable';
 import { deviceScene, initialView, type Probe } from '../../../lab/scene';
 import { bindSceneControls } from '../../../lab/scene-controls';
@@ -49,6 +55,7 @@ const view = {...initialView};
 let probe: Probe = 'input';
 function scene() {
   const s = cableAt(r.valueAsNumber);
+  showDevice({...s,probe}, "어댑터 5.00 V → 입력 핀 "+s.pin.toFixed(2)+" V · 전압 강하 "+(5-s.pin).toFixed(2)+" V");
   device.innerHTML = deviceScene(s.power,view.yaw,view.tilt,probe,{adapter:5,pin:s.pin});
 }
 function select(next: Probe) {

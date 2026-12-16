@@ -186,5 +186,5 @@ export function assemble(scene) {
   box(probe,dark,-2.14,-.41,.5,.5,.26,.09);
   decal(probe,-2.14,-.41,.552,.35,.19,c=>ink(c,'FG',.045,.16,.18));
   cc.visible=probe.visible=false;
-  return {frame,core,lid,sys,bat,input,plug,cc,probe,transmit};
+  return {frame,core,lid,sys,bat,input,cable,plug,cc,probe,transmit};
 }
