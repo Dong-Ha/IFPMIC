@@ -49,3 +49,27 @@ main.wrap:has(.explorer) { width:min(1320px,94%); margin-top:clamp(12px,3vw,40px
 #focus-tools button[aria-pressed=true] { color:#102d30; background:#9deed2 }
 #focus-caption { font-size:.86rem; color:#d9e9ec; margin:10px auto 0; line-height:1.6 }
 #focus-caption:empty { display:none }
+
+/* Guided charging sequence */
+.console button { cursor:pointer; font:600 .91rem system-ui; color:#e0eff5; border:1px solid #43545e; border-radius:8px; background:transparent; min-height:44px }
+.console button:disabled { opacity:.42; cursor:default }
+.console button:enabled:hover { border-color:#91f4cd }
+#start-tour,#play { background:#9defcf; color:#102d30; border:0 }
+#start-tour { width:100%; margin-bottom:24px }
+#start-tour:hover,#play:hover { background:#beffe5 }
+#tour-strip:not([hidden]) { display:flex; align-items:center; justify-content:space-between; margin:0 5%; padding:12px 0; border-block:1px solid #ffffff21; font-size:clamp(.8rem,1.35vw,1rem) }
+#voltage { font:600 1em monospace; color:#8ccfff }
+#tour h2 { font-size:1.6rem; margin:18px 0 12px }
+#tour dl div { flex-wrap:wrap; gap:8px }
+#tour dd { font-size:1rem }
+#scrub { width:100%; margin:0 0 12px; height:32px; accent-color:#9defcf }
+.transport { display:grid; grid-template-columns:1fr 1.45fr 1fr; gap:8px }
+#tour .timing { font-size:.79rem; margin:14px 0; color:#b6c7cc }
+#leave { border:0; padding:0; color:#9defcf }
+@media(max-width:850px) {
+  #tour h2 { font-size:1.25rem; margin:6px 0 }
+  #tour dl div { padding:8px 0 }
+  #tour .timing { margin:8px 0 }
+  #tour p { font-size:.86rem }
+  #start-tour { margin-bottom:12px }
+}

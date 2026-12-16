@@ -31,6 +31,10 @@ const labs = [
       <div id="viewport" role="img" aria-label="USB-C에서 충전기를 거쳐 시스템과 배터리로 나뉘는 전력 경로">
         <svg id="diagram" viewBox="0 0 640 340" set:html={deviceScene(powerAt(1, defaultSettings))}/>
       </div>
+      <div id="tour-strip" hidden>
+        <strong id="step-label"></strong>
+        <span id="voltage"></span>
+      </div>
       <div id="focus-tools" hidden>
         <div role="group" aria-label="부품 확대">
           <button data-mode="port" aria-pressed="false" data-caption="USB-C 단자로 들어온 5 V 전원이 파란 경로를 따라 충전기에 도달합니다.">USB-C</button>
@@ -42,19 +46,36 @@ const labs = [
       <div class="hint"><span id="gesture">전력 경로도</span><span>교육용 모델</span></div>
     </div>
     <div class="console">
-      <small>CHARGER</small>
-      <h1>스마트폰 전력 분배</h1>
-      <p>시스템이 쓰는 전력을 늘리면 배터리로 흐르는 전류는 어떻게 달라질까요?</p>
-      <div id="adjust" hidden>
-        <label for="load">시스템 부하 <output id="watts" for="load">1 W</output></label>
-        <input type="range" id="load" min="1" max="9" step="0.5" value="1"/>
-        <div class="scale"><span>1 W</span><span>5 W</span><span>9 W</span></div>
+      <div id="manual">
+        <button id="start-tour" hidden>▶ 충전 과정 따라가기</button>
+        <small>CHARGER</small>
+        <h1>스마트폰 전력 분배</h1>
+        <p>시스템이 쓰는 전력을 늘리면 배터리로 흐르는 전류는 어떻게 달라질까요?</p>
+        <div id="adjust" hidden>
+          <label for="load">시스템 부하 <output id="watts" for="load">1 W</output></label>
+          <input type="range" id="load" min="1" max="9" step="0.5" value="1"/>
+          <div class="scale"><span>1 W</span><span>5 W</span><span>9 W</span></div>
+        </div>
+        <dl aria-live="polite">
+          <div><dt>충전기 입력 · 5 V</dt><dd id="iin">2.00 A</dd></div>
+          <div><dt>배터리 충전 · 4 V</dt><dd id="ibat">2.00 A</dd></div>
+        </dl>
+        <a class="detail" href={base + labs[0][0] + '/'}>시간 그래프로 비교하기 <span>→</span></a>
       </div>
-      <dl aria-live="polite">
-        <div><dt>충전기 입력 · 5 V</dt><dd id="iin">2.00 A</dd></div>
-        <div><dt>배터리 충전 · 4 V</dt><dd id="ibat">2.00 A</dd></div>
-      </dl>
-      <a class="detail" href={base + labs[0][0] + '/'}>시간 그래프로 비교하기 <span>→</span></a>
+      <section id="tour" aria-label="충전 과정 따라가기" hidden>
+        <small>USB-C → PD → CHARGER → FG</small>
+        <div aria-live="polite">
+          <h2 id="stage-title"></h2>
+          <p id="stage-note"></p>
+          <dl><div><dt id="metric"></dt><dd id="reading"></dd></div></dl>
+        </div>
+        <input type="range" id="scrub" min="0" value="0" aria-label="충전 단계"/>
+        <div class="transport">
+          <button id="prev">이전</button><button id="play">재생</button><button id="next">다음</button>
+        </div>
+        <p class="timing">학습용 재생 속도입니다. 실제 소요 시간과 다릅니다.</p>
+        <button id="leave">← 전력 분배 실험으로</button>
+      </section>
     </div>
   </section>
   <section id="chapters">
@@ -70,9 +91,17 @@ const labs = [
   import { defaultSettings, powerAt } from '../../lab/power';
   import { deviceScene } from '../../lab/scene';
 
+  import { chargingTour } from '../../lab/tour';
+  const get = (id: string) => document.getElementById(id)!;
+  const tour = chargingTour();
+  const scrub = get('scrub') as HTMLInputElement;
+  scrub.max = String(tour.length-1);
+  let index = 0;
+  let active = false;
+  let timer: number | undefined;
   const load = document.querySelector<HTMLInputElement>('#load')!;
   const diagram = document.querySelector<SVGSVGElement>('#diagram')!;
-  let phone: { update: (system: number, battery: number) => void } | undefined;
+  let phone: { stage: (scene: string, direction?: number) => void; update: (system: number, battery: number) => void } | undefined;
   function render() {
     const sample = powerAt(load.valueAsNumber, defaultSettings);
     document.querySelector('#watts')!.textContent = load.value + ' W';
@@ -81,13 +110,83 @@ const labs = [
     if (phone) phone.update(sample.systemPower, sample.batteryPower);
     else diagram.innerHTML = deviceScene(sample);
   }
+  function stop() {
+    window.clearTimeout(timer);
+    timer = undefined;
+    get('play').textContent = index === tour.length-1 ? '다시 재생' : '재생';
+  }
+  function showStage() {
+    const step = tour[index];
+    scrub.value = String(index);
+    scrub.setAttribute('aria-valuetext', (index+1)+'단계 '+step.title);
+    get('step-label').textContent = (index+1)+' / '+tour.length+' · '+step.title;
+    get('voltage').textContent = 'VBUS '+step.volts+' V';
+    get('stage-title').textContent = step.title;
+    get('stage-note').textContent = step.note;
+    get('metric').textContent = step.metric;
+    get('reading').textContent = step.value;
+    (get('prev') as HTMLButtonElement).disabled = index === 0;
+    (get('next') as HTMLButtonElement).disabled = index === tour.length-1;
+    get('viewport').setAttribute('aria-label',step.title+' · '+step.note);
+    if (phone) {
+      const direction = step.metric==='단말 → 어댑터' ? -1 : step.metric==='어댑터 → 단말' ? 1 : 0;
+      phone.stage(step.scene, direction);
+    }
+    else {
+      const labels = ['USB-C','PDIC','CHG','FG','SOC'];
+      const selected = {unplugged:0,attach:0,cc:1,pd:1,power:2,sense:3,soc:4}[step.scene];
+      diagram.innerHTML = '<g text-anchor="middle" fill="#163d39" font-family="system-ui"><text x="320" y="95" font-size="34">'+step.title+'</text>'+
+        labels.map((label,i)=>'<rect x="'+(23+i*120)+'" y="140" width="112" height="66" rx="12" fill="'+(i===selected?'#79ebc3':'#d0dfdb')+'"/><text x="'+(79+i*120)+'" y="182" font-size="24">'+label+'</text>').join('')+
+        '<text x="320" y="273" font-size="29">'+step.value+'</text></g>';
+    }
+  }
+  function seek(to: number) {
+    index = Math.max(0,Math.min(tour.length-1,to));
+    stop();
+    showStage();
+  }
+  function play() {
+    if (index===tour.length-1) seek(0);
+    get('play').textContent = '일시정지';
+    timer = window.setTimeout(()=>{
+      index++;
+      showStage();
+      if(index===tour.length-1) stop();
+      else play();
+    },4200);
+  }
+  function switchMode(on: boolean) {
+    active=on;
+    get('manual').hidden=on;
+    get('tour').hidden=get('tour-strip').hidden=!on;
+    get('views').hidden=get('focus-tools').hidden=on || !phone;
+    if(on) {
+      seek(0);
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+      get('play').focus({preventScroll:true});
+    } else {
+      stop();
+      get('viewport').setAttribute('aria-label','USB-C에서 충전기를 거쳐 시스템과 배터리로 나뉘는 전력 경로');
+      phone?.stage('');
+      render();
+      get('start-tour').focus({preventScroll:true});
+    }
+  }
+  get('start-tour').hidden=false;
+  get('start-tour').onclick=()=>switchMode(true);
+  get('leave').onclick=()=>switchMode(false);
+  get('play').onclick=()=>timer===undefined ? play() : stop();
+  get('prev').onclick=()=>seek(index-1);
+  get('next').onclick=()=>seek(index+1);
+  scrub.oninput=()=>seek(scrub.valueAsNumber);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); });
   function fallback() {
     phone = undefined;
     diagram.style.display = '';
     document.querySelector<HTMLElement>('#views')!.hidden = true;
     document.querySelector<HTMLElement>('#focus-tools')!.hidden = true;
     document.querySelector('#gesture')!.textContent = '전력 경로도';
-    render();
+    if(active) showStage(); else render();
   }
   document.querySelector<HTMLElement>('#adjust')!.hidden = false;
   load.addEventListener('input', render);
@@ -95,9 +194,9 @@ const labs = [
   import('../../lab/phone.js').then(({ mountPhone }) => {
     phone = mountPhone(document.querySelector('#viewport'), fallback);
     diagram.style.display = 'none';
-    document.querySelector<HTMLElement>('#views')!.hidden = false;
-    document.querySelector<HTMLElement>('#focus-tools')!.hidden = false;
+    get('views').hidden = active;
+    get('focus-tools').hidden = active;
     document.querySelector('#gesture')!.textContent = '드래그로 회전 · 핀치로 확대';
-    render();
+    if(active) showStage(); else render();
   }).catch(fallback);
 </script>
