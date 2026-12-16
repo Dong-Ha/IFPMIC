@@ -63,7 +63,27 @@ function pdSignal({cc,input,transmit},draw) {
   };
 }
 
+function marker(core) {
+  const ring=new T.Mesh(new T.RingGeometry(.115,.166,40),new T.MeshBasicMaterial({color:0xfff3c4,side:T.DoubleSide}));
+  core.add(ring);
+  return (x,y)=>ring.position.set(x,y,.56);
+}
+
+function distribution({core,input,sys,bat}) {
+  const point=marker(core);
+  return s=>{
+    sys.visible=s.systemPower>0;
+    bat.visible=s.batteryPower>0;
+    input.visible=s.inputCurrent>0;
+    sys.material.color.setHex(0xffb357).multiplyScalar(.35+.65*s.systemPower/5);
+    bat.material.color.setHex(0x52ffbd).multiplyScalar(.25+.75*s.batteryPower/8);
+    if(s.probe==='battery') point(-1.76,-.98);
+    else point(-3,0);
+  };
+}
+
 const views={
+  charger: { target:[-.38,0,.25], zoom:1.15, setup:distribution },
   pdic: { target:[-3.5,.33,.24], zoom:2.3, setup:pdSignal },
   muic: { target:[-2.49,.46,.3], zoom:1.72, setup:dataSwitch },
 };

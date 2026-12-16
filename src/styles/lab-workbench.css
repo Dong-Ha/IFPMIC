@@ -31,3 +31,11 @@ main.wrap:has(.workbench) { width:min(1320px,94%) }
   .workbench .bench .views button { padding:5px 9px; font-size:.8rem }
 }
 .workbench .instrument .stage { color:#173d40 }
+.workbench .bench .meters { border-color:#344951; background:#304650 }
+.workbench .bench .meters button { background:#10202a; color:#cfdee5 }
+.workbench .bench .meters button[aria-pressed=true] { background:#1c3942; box-shadow:inset 0 -3px #8cede0 }
+.workbench .bench .meters button strong { color:#93d6ff }
+.workbench .bench .meters #meter-battery strong { color:#91efce }
+.workbench .bench .controls .plain { padding:.55rem .75rem }
+.lab.workbench .bench .meters #meter-battery[aria-pressed=true] { background:#1c3942; box-shadow:inset 0 -3px #8cede0 }
+.lab.workbench .bench .controls #status { color:#c4e4dd; background:transparent }
