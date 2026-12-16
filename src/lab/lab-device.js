@@ -1,0 +1,96 @@
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { lightBench } from './board-studio.js';
+import { assemble } from './phone-model.js';
+
+function dataSwitch({core,plug,input}) {
+  const layer=new T.Group();
+  core.add(layer);
+  const inset=new T.Mesh(new T.BoxGeometry(2.41,.88,.05),new T.MeshBasicMaterial({color:0x172932}));
+  inset.position.set(-1.3,.84,.45); layer.add(inset);
+  function chip(x,text) {
+    const c=document.createElement('canvas');
+    c.width=256; c.height=120;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#10171e'; ctx.fillRect(0,0,256,120);
+    ctx.font='bold 65px monospace'; ctx.fillStyle='#eff9ff';
+    ctx.textAlign='center'; ctx.fillText(text,128,82);
+    const block=new T.Mesh(new T.BoxGeometry(.93,.47,.12),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));
+    block.position.set(x,.83,.54);
+    layer.add(block);
+  }
+  chip(-2.86,'MUIC');
+  chip(-.62,'AP');
+  const blades=[];
+  for (const [i,color] of [0x84f6ce,0xf9ba65].entries()) {
+    const y=.92-i*.19;
+    const material=new T.MeshBasicMaterial({color});
+    function wire(from,to) {
+      const curve=new T.LineCurve3(new T.Vector3(...from,.57),new T.Vector3(...to,.57));
+      layer.add(new T.Mesh(new T.TubeGeometry(curve,2,.024,6),material));
+    }
+    const x=-3.68+.16*i;
+    wire([x,.16],[x,y]); wire([x,y],[-3.32,y]);
+    wire([-2.4,y],[-2.08,y]); wire([-1.54,y],[-1.08,y]);
+    const blade=new T.Mesh(new T.BoxGeometry(.55,.048,.048).translate(.275,0,0),material);
+    blade.position.set(-2.08,y,.57);
+    blades.push(blade); layer.add(blade);
+  }
+  return ({port,usb})=>{
+    plug.position.x=port?0:-.85;
+    input.visible=!!port;
+    blades.forEach((blade,i)=>{blade.rotation.z=usb?0:(i?-1:1)*.57;});
+  };
+}
+
+const views={
+  muic: { target:[-2.49,.46,.3], zoom:1.72, setup:dataSwitch },
+};
+
+export function mountDevice(root,drawing,fallback) {
+  const host=root.querySelector('.lab-canvas');
+  const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
+  const scene=new T.Scene();
+  const release=lightBench(scene,renderer);
+  const model=assemble(scene);
+  model.lid.visible=model.sys.visible=model.bat.visible=false;
+  const {target,zoom,setup}=views[root.dataset.focus];
+  const update=setup(model);
+  const camera=new T.OrthographicCamera(-5,5,3,-3,.1,80);
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.enablePan=false;
+  controls.minZoom=.6; controls.maxZoom=4;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+  host.append(renderer.domElement);
+  root.hidden=false;
+  const draw=()=>{ if(!host.hidden) renderer.render(scene,camera); };
+  function fit() {
+    const w=host.clientWidth,h=host.clientHeight;
+    if(!w||!h) return;
+    const scale=Math.max(10.5/w,5.9/h)/2;
+    Object.assign(camera,{left:-w*scale,right:w*scale,top:h*scale,bottom:-h*scale});
+    camera.updateProjectionMatrix();
+    renderer.setSize(w,h,false);
+    draw();
+  }
+  const buttons=root.querySelectorAll('[data-camera]');
+  function select(name) {
+    for(const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.camera===name));
+    host.hidden=name==='drawing';
+    drawing.hidden=!host.hidden;
+    if(host.hidden) return;
+    controls.target.fromArray(name==='all'?[0,0,0]:target);
+    camera.position.set(...(name==='top'?[0,0,16]:[-2,-6,16])).add(controls.target);
+    camera.zoom=name==='all'?1:zoom;
+    controls.update(); fit();
+  }
+  buttons.forEach(b=>b.onclick=()=>select(b.dataset.camera));
+  select('focus');
+  controls.addEventListener('change',draw);
+  const observer=new ResizeObserver(fit);
+  observer.observe(host);
+  renderer.domElement.addEventListener('webglcontextlost',()=>{
+    observer.disconnect(); controls.dispose(); release(); fallback();
+  });
+  return sample=>{ update(sample); draw(); };
+}
