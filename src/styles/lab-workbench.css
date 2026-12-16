@@ -30,3 +30,4 @@ main.wrap:has(.workbench) { width:min(1320px,94%) }
   .workbench .bench .views { padding:10px; gap:5px }
   .workbench .bench .views button { padding:5px 9px; font-size:.8rem }
 }
+.workbench .instrument .stage { color:#173d40 }
